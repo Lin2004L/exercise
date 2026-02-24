@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue 3 文本插值完整示例</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Arial', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        h1 { color: #2c3e50; text-align: center; margin-bottom: 30px; font-size: 2.5em; }
+        .example { background: #f8f9fa; border-radius: 10px; padding: 20px; margin: 20px 0; border-left: 5px solid #3498db; }
+        .code { background: #2d3436; color: #dfe6e9; padding: 15px; border-radius: 8px; font-family: 'Consolas', monospace; margin: 10px 0; overflow-x: auto; }
+        .result { background: #e8f4fc; padding: 15px; border-radius: 8px; margin: 10px 0; border: 1px solid #b3e0ff; }
+        .section-title { color: #3498db; margin: 25px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eee; }
+        .highlight { color: #e74c3c; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <h1>🐴 Vue 3 文本插值完整指南</h1>
+            
+            <!-- 示例1: 基础插值 -->
+            <h2 class="section-title">1. 基础文本插值</h2>
+            <div class="example">
+                <h3>语法: <span class="highlight">{{ 表达式 }}</span></h3>
+                <div class="code">
+                    &lt;!-- HTML 模板 --&gt;<br>
+                    &lt;p&gt;{{ message }}&lt;/p&gt;<br>
+                    &lt;p&gt;{{ count }}&lt;/p&gt;<br>
+                    &lt;p&gt;{{ isActive ? '激活' : '未激活' }}&lt;/p&gt;
+                </div>
+                <div class="result">
+                    <p><strong>结果:</strong> {{ message }}</p>
+                    <p><strong>计数器:</strong> {{ count }}</p>
+                    <p><strong>状态:</strong> {{ isActive ? '激活' : '未激活' }}</p>
+                </div>
+            </div>
+
+            <!-- 示例2: JavaScript 表达式 -->
+            <h2 class="section-title">2. JavaScript 表达式</h2>
+            <div class="example">
+                <h3>支持完整 JavaScript 表达式</h3>
+                <div class="code">
+                    &lt;!-- 数学运算 --&gt;<br>
+                    &lt;p&gt;{{ count + 1 }}&lt;/p&gt;<br><br>
+                    
+                    &lt;!-- 三元表达式 --&gt;<br>
+                    &lt;p&gt;{{ score >= 60 ? '及格' : '不及格' }}&lt;/p&gt;<br><br>
+                    
+                    &lt;!-- 调用方法 --&gt;<br>
+                    &lt;p&gt;{{ message.toUpperCase() }}&lt;/p&gt;<br><br>
+                    
+                    &lt;!-- 数组操作 --&gt;<br>
+                    &lt;p&gt;{{ fruits.join(', ') }}&lt;/p&gt;
+                </div>
+                <div class="result">
+                    <p><strong>计数器+1:</strong> {{ count + 1 }}</p>
+                    <p><strong>成绩判定:</strong> {{ score >= 60 ? '及格' : '不及格' }}</p>
+                    <p><strong>大写消息:</strong> {{ message.toUpperCase() }}</p>
+                    <p><strong>水果列表:</strong> {{ fruits.join(', ') }}</p>
+                </div>
+            </div>
+
+            <!-- 示例3: 对象属性访问 -->
+            <h2 class="section-title">3. 对象和数组访问</h2>
+            <div class="example">
+                <h3>支持深度嵌套属性访问</h3>
+                <div class="code">
+                    &lt;!-- 对象属性 --&gt;<br>
+                    &lt;p&gt;{{ user.name }}&lt;/p&gt;<br>
+                    &lt;p&gt;{{ user.address.city }}&lt;/p&gt;<br><br>
+                    
+                    &lt;!-- 数组元素 --&gt;<br>
+                    &lt;p&gt;{{ scores[0] }}&lt;/p&gt;<br>
+                    &lt;p&gt;{{ users[1].name }}&lt;/p&gt;
+                </div>
+                <div class="result">
+                    <p><strong>用户名:</strong> {{ user.name }}</p>
+                    <p><strong>所在城市:</strong> {{ user.address.city }}</p>
+                    <p><strong>第一门成绩:</strong> {{ scores[0] }}</p>
+                    <p><strong>第二个用户:</strong> {{ users[1].name }}</p>
+                </div>
+            </div>
+
+            <!-- 示例4: 计算属性 -->
+            <h2 class="section-title">4. 计算属性和方法</h2>
+            <div class="example">
+                <h3>计算属性 vs 方法调用</h3>
+                <div class="code">
+                    &lt;!-- 计算属性 --&gt;<br>
+                    &lt;p&gt;{{ fullName }}&lt;/p&gt;<br><br>
+                    
+                    &lt;!-- 方法调用 --&gt;<br>
+                    &lt;p&gt;{{ getGreeting() }}&lt;/p&gt;<br>
+                    &lt;p&gt;{{ formatDate(now) }}&lt;/p&gt;
+                </div>
+                <div class="result">
+                    <p><strong>全名(计算属性):</strong> {{ fullName }}</p>
+                    <p><strong>问候语(方法):</strong> {{ getGreeting() }}</p>
+                    <p><strong>格式化日期:</strong> {{ formatDate(now) }}</p>
+                </div>
+            </div>
+
+            <!-- 示例5: 动态样式和类 -->
+            <h2 class="section-title">5. 动态样式绑定</h2>
+            <div class="example">
+                <h3>结合样式和类的动态绑定</h3>
+                <div class="code">
+                    &lt;!-- 动态文本 --&gt;<br>
+                    &lt;div :style="{ color: textColor }"&gt;{{ dynamicText }}&lt;/div&gt;<br><br>
+                    
+                    &lt;!-- 动态计算 --&gt;<br>
+                    &lt;div :class="{ active: isActive }"&gt;<br>
+                    &nbsp;&nbsp;{{ isActive ? '当前活跃' : '当前不活跃' }}<br>
+                    &lt;/div&gt;
+                </div>
+                <div class="result">
+                    <div :style="{ color: textColor, fontWeight: 'bold', fontSize: '18px' }">
+                        {{ dynamicText }}
+                    </div>
+                    <div :class="{ active: isActive, inactive: !isActive }" 
+                         style="margin-top: 10px; padding: 10px; border-radius: 5px;">
+                        {{ isActive ? '✅ 当前活跃' : '⏸️ 当前不活跃' }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 示例6: 日期和时间 -->
+            <h2 class="section-title">6. 日期和时间格式化</h2>
+            <div class="example">
+                <h3>实时更新示例</h3>
+                <div class="code">
+                    &lt;!-- 当前时间 --&gt;<br>
+                    &lt;p&gt;{{ currentTime }}&lt;/p&gt;<br><br>
+                    
+                    &lt;!-- 马年祝福 --&gt;<br>
+                    &lt;p&gt;{{ yearGreeting }}&lt;/p&gt;
+                </div>
+                <div class="result">
+                    <p><strong>当前时间:</strong> {{ currentTime }}</p>
+                    <p><strong>新年祝福:</strong> {{ yearGreeting }}</p>
+                </div>
+            </div>
+
+            <!-- 控制面板 -->
+            <h2 class="section-title">🔧 交互控制面板</h2>
+            <div class="example" style="background: #e3f2fd;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4>计数器控制</h4>
+                        <button @click="count++" style="padding: 8px 16px; margin: 5px;">+1</button>
+                        <button @click="count--" style="padding: 8px 16px; margin: 5px;">-1</button>
+                        <button @click="count = 0" style="padding: 8px 16px; margin: 5px;">重置</button>
+                    </div>
+                    <div>
+                        <h4>状态切换</h4>
+                        <button @click="toggleActive" style="padding: 8px 16px; margin: 5px;">
+                            {{ isActive ? '关闭' : '激活' }}
+                        </button>
+                        <button @click="changeColor" style="padding: 8px 16px; margin: 5px;">
+                            切换颜色
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    // 示例1数据
+                    message: '欢迎学习Vue 3！',
+                    count: 0,
+                    isActive: true,
+                    
+                    // 示例2数据
+                    score: 85,
+                    fruits: ['苹果', '香蕉', '橙子', '葡萄'],
+                    
+                    // 示例3数据
+                    user: {
+                        name: '张三',
+                        age: 25,
+                        address: {
+                            city: '北京',
+                            street: '长安街'
+                        }
+                    },
+                    scores: [95, 88, 76, 92],
+                    users: [
+                        { name: '李四', age: 30 },
+                        { name: '王五', age: 28 },
+                        { name: '赵六', age: 22 }
+                    ],
+                    
+                    // 示例5数据
+                    textColor: '#e74c3c',
+                    dynamicText: '这是动态文本',
+                    
+                    // 时间数据
+                    now: new Date()
+                };
+            },
+            computed: {
+                // 示例4：计算属性
+                fullName() {
+                    return this.user.name + ' (来自' + this.user.address.city + ')';
+                },
+                
+                // 示例6：计算时间
+                currentTime() {
+                    return this.now.toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: false
+                    });
+                },
+                
+                // 马年祝福
+                yearGreeting() {
+                    return `丙午马年新春快乐！愿你马到成功，一马当先！`;
+                }
+            },
+            methods: {
+                // 示例4：方法
+                getGreeting() {
+                    const hour = this.now.getHours();
+                    if (hour < 12) return '上午好！';
+                    if (hour < 18) return '下午好！';
+                    return '晚上好！';
+                },
+                
+                formatDate(date) {
+                    return date.toLocaleDateString('zh-CN', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                        weekday: 'long'
+                    });
+                },
+                
+                // 控制方法
+                toggleActive() {
+                    this.isActive = !this.isActive;
+                },
+                
+                changeColor() {
+                    const colors = ['#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#f39c12'];
+                    this.textColor = colors[Math.floor(Math.random() * colors.length)];
+                    this.dynamicText = '颜色已更改为：' + this.textColor;
+                }
+            },
+            mounted() {
+                // 更新时间
+                setInterval(() => {
+                    this.now = new Date();
+                }, 1000);
+            }
+        }).mount('#app');
+    </script>
+
+    <style>
+        .active { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .inactive { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</body>
+</html>

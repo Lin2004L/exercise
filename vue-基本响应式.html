@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<!-- HTML5文档声明 -->
+<html lang="zh-CN">
+<!-- 根元素，设置语言为简体中文 -->
+<head>
+    <meta charset="UTF-8">
+    <!-- 字符编码设置 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 响应式视口设置，确保移动端正常显示 -->
+    <title>Vue3 基础响应式示例</title>
+    <!-- 页面标题 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- 引入Vue3 CDN版本，通过unpkg.com提供服务 -->
+    <style>
+        /* 全局样式重置 */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        /* 使用border-box盒模型，确保元素宽高包含内边距和边框 */
+        
+        /* 页面主体样式 */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', Arial, sans-serif; 
+            /* 字体栈，优先使用系统字体，中文字体回退到Noto Sans SC */
+            padding: 20px; 
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            /* 渐变背景，从浅灰色到淡蓝色 */
+            min-height: 100vh;
+            /* 最小高度为视口高度 */
+        }
+        
+        /* 主容器样式 */
+        .container { 
+            max-width: 900px; 
+            /* 最大宽度限制 */
+            margin: 0 auto; 
+            /* 水平居中 */
+        }
+        
+        /* 标题样式 */
+        h1 { 
+            text-align: center; 
+            color: #42b883; 
+            /* Vue主题绿色 */
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            /* 轻微文字阴影增加立体感 */
+        }
+        
+        /* 子标题样式 */
+        h2, h3 { 
+            color: #2c3e50; 
+            margin-bottom: 15px; 
+        }
+        
+        /* 三级标题特殊样式 */
+        h3 {
+            border-left: 4px solid #42b883;
+            /* 左侧边框装饰 */
+            padding-left: 10px;
+            margin-top: 0;
+        }
+        
+        /* 示例卡片样式 */
+        .example { 
+            background: white; 
+            border-radius: 12px; 
+            padding: 25px; 
+            margin: 25px 0; 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            /* 阴影效果 */
+            border: 1px solid #e9ecef;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            /* 过渡动画效果 */
+        }
+        
+        /* 卡片悬停效果 */
+        .example:hover {
+            transform: translateY(-2px);
+            /* 轻微上移 */
+            box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+            /* 加深阴影 */
+        }
+        
+        /* 按钮基础样式 */
+        button { 
+            background: #42b883; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            margin: 5px; 
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            /* 所有属性的过渡动画 */
+        }
+        
+        /* 按钮悬停状态 */
+        button:hover { 
+            background: #33a06f; 
+            transform: translateY(-1px);
+            /* 轻微上浮效果 */
+        }
+        
+        /* 次要按钮样式 */
+        button.secondary { 
+            background: #647eff; 
+        }
+        
+        button.secondary:hover { 
+            background: #4b5bd9; 
+        }
+        
+        /* 危险按钮样式 */
+        button.danger { 
+            background: #ff4757; 
+        }
+        
+        button.danger:hover { 
+            background: #ff3742; 
+        }
+        
+        /* 数据展示框样式 */
+        .data-box { 
+            background: #f8f9fa; 
+            border: 1px solid #e9ecef; 
+            padding: 20px; 
+            border-radius: 8px; 
+            margin: 15px 0; 
+        }
+        
+        .data-box p {
+            margin: 8px 0;
+            font-size: 15px;
+        }
+        
+        .data-box strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        /* 日志区域样式（模拟控制台） */
+        .log { 
+            background: #1e1e1e; 
+            color: #4af626; 
+            /* 终端绿色 */
+            padding: 12px; 
+            border-radius: 6px; 
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace; 
+            /* 等宽字体 */
+            font-size: 13px; 
+            margin-top: 10px; 
+            max-height: 120px; 
+            overflow-y: auto;
+            /* 内容超出时垂直滚动 */
+            border: 1px solid #333;
+        }
+        
+        /* 输入框和选择框样式 */
+        input, select { 
+            padding: 10px 12px; 
+            border: 2px solid #e0e0e0; 
+            border-radius: 6px; 
+            margin: 5px; 
+            width: 220px; 
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+        }
+        
+        /* 输入框聚焦状态 */
+        input:focus, select:focus {
+            outline: none;
+            border-color: #42b883;
+            /* 聚焦时边框变为Vue绿 */
+        }
+        
+        /* 弹性布局容器 */
+        .flex { 
+            display: flex; 
+            align-items: center; 
+            flex-wrap: wrap; 
+            gap: 10px; 
+            /* 元素间距 */
+            margin: 15px 0; 
+        }
+        
+        /* 代码提示文本 */
+        .code-hint {
+            font-size: 12px;
+            color: #6c757d;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        
+        /* 徽章样式（用于标注示例类型） */
+        .example-badge {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+        
+        /* 状态指示器（圆形） */
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        
+        /* 激活状态指示器 */
+        .status-active {
+            background: #4CAF50;
+        }
+        
+        /* 非激活状态指示器 */
+        .status-inactive {
+            background: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <!-- Vue应用挂载点 -->
+    <div id="app" class="container">
+        <!-- 主标题 -->
+        <h1>Vue3 基础响应式示例 <span class="example-badge">Composition API</span></h1>
+        
+        <!-- 示例1: ref 基本使用 -->
+        <div class="example">
+            <h3>ref - 基本类型响应式</h3>
+            <div class="data-box">
+                <!-- 使用双花括号插值显示响应式数据 -->
+                <p>计数器: <strong>{{ count }}</strong></p>
+                <p>文本: <strong>{{ text }}</strong></p>
+                <!-- 使用三元表达式进行条件显示 -->
+                <p>是否可见: <strong>{{ isVisible ? '是' : '否' }}</strong></p>
+            </div>
+            <div class="flex">
+                <!-- @click是v-on:click的简写，绑定点击事件 -->
+                <button @click="increment">计数器+1</button>
+                <button @click="updateText">修改文本</button>
+                <button @click="toggleVisibility">切换可见性</button>
+                <button @click="resetData" class="secondary">重置</button>
+            </div>
+            <!-- v-if条件渲染，只有当consoleMessage有值时显示 -->
+            <div class="log" v-if="consoleMessage">{{ consoleMessage }}</div>
+            <div class="code-hint">JS中修改ref值需要使用 .value 属性</div>
+        </div>
+
+        <!-- 示例2: reactive 对象响应式 -->
+        <div class="example">
+            <h3>reactive - 对象响应式</h3>
+            <div class="data-box">
+                <!-- 访问reactive对象的属性 -->
+                <p>用户: <strong>{{ user.name }}</strong> - <strong>{{ user.age }}</strong>岁</p>
+                <!-- 访问嵌套对象的属性 -->
+                <p>地址: <strong>{{ user.address.city }} {{ user.address.street }}</strong></p>
+                <!-- 使用计算属性格式化显示 -->
+                <p>技能: <strong>{{ formatSkills }}</strong></p>
+                <!-- 使用逻辑或运算符提供默认值 -->
+                <p>邮箱: <strong>{{ user.email || '未设置' }}</strong></p>
+            </div>
+            <div class="flex">
+                <button @click="increaseAge">年龄+1</button>
+                <button @click="addSkill('Vue3')">添加Vue3技能</button>
+                <button @click="changeCity('上海')">改地址为上海</button>
+                <!-- 直接在模板中调用数组方法 -->
+                <button @click="user.skills.pop()" class="danger">删除最后技能</button>
+            </div>
+            <div class="flex">
+                <!-- v-model实现双向数据绑定 -->
+                <input v-model="user.name" placeholder="输入新名字">
+                <!-- type="email"提供HTML5邮箱输入验证 -->
+                <input v-model="user.email" placeholder="输入邮箱" type="email">
+            </div>
+        </div>
+
+        <!-- 示例3: computed 计算属性 -->
+        <div class="example">
+            <h3>computed - 计算属性</h3>
+            <div class="data-box">
+                <!-- 使用toFixed(2)格式化数字显示两位小数 -->
+                <p>商品单价: <strong>{{ price.toFixed(2) }} 元</strong></p>
+                <p>商品数量: <strong>{{ quantity }}</strong></p>
+                <p>总价: <strong>{{ totalPrice.toFixed(2) }} 元</strong> <span class="example-badge">计算属性</span></p>
+                <p>折扣价(8折): <strong>{{ discountPrice.toFixed(2) }} 元</strong></p>
+                <p>用户名: 
+                    <!-- 两个输入框分别绑定到不同的响应式变量 -->
+                    <input v-model="firstName" placeholder="姓"> 
+                    <input v-model="lastName" placeholder="名">
+                </p>
+                <!-- 显示计算属性fullName，包含getter和setter -->
+                <p>全名: <strong>{{ fullName }}</strong> <span class="example-badge">getter/setter</span></p>
+            </div>
+            <div class="flex">
+                <button @click="increaseQuantity">数量+1</button>
+                <button @click="decreaseQuantity">数量-1</button>
+                <!-- 调用setter方法修改全名 -->
+                <button @click="setFullName('李 四')">修改全名为"李 四"</button>
+                <button @click="randomizeName" class="secondary">随机姓名</button>
+            </div>
+        </div>
+
+        <!-- 示例4: watch 监听器 -->
+        <div class="example">
+            <h3>watch - 监听器</h3>
+            <div class="data-box">
+                <p>监听计数: <strong>{{ watchCount }}</strong></p>
+                <p>输入监听: <strong>{{ watchInput }}</strong></p>
+                <p>上一次计数: <strong>{{ prevCount }}</strong></p>
+                <p>用户年龄: <strong>{{ userData.age }}</strong>岁</p>
+                <!-- 显示watch监听的变化日志 -->
+                <p>监听日志: {{ watchLog }}</p>
+                <p>输入变化次数: <strong>{{ inputChangeCount }}</strong></p>
+            </div>
+            <div class="flex">
+                <button @click="incrementWatchCount">计数+1</button>
+                <!-- 直接在模板中修改响应式数据 -->
+                <button @click="watchCount += 5">计数+5</button>
+                <!-- 输入框变化会触发watch监听 -->
+                <input v-model="watchInput" placeholder="输入文本触发监听">
+                <button @click="increaseUserAge">修改用户年龄</button>
+            </div>
+        </div>
+
+        <!-- 示例5: watchEffect 自动追踪 -->
+        <div class="example">
+            <h3>watchEffect - 自动追踪</h3>
+            <div class="data-box">
+                <p>自动计数: <strong>{{ effectCount }}</strong></p>
+                <p>自动文本: <input v-model="effectText" placeholder="输入文本"></p>
+                <p>自动组合结果: <strong>{{ combinedResult }}</strong></p>
+                <!-- 动态绑定class，根据watchActive状态显示不同颜色 -->
+                <p>监听状态: 
+                    <span class="status-indicator" :class="watchActive ? 'status-active' : 'status-inactive'"></span>
+                    <strong>{{ watchActive ? '监听中' : '已停止' }}</strong>
+                </p>
+            </div>
+            <div class="flex">
+                <button @click="incrementEffectCount">计数+1</button>
+                <!-- v-if条件渲染，根据watchActive状态显示不同按钮 -->
+                <button @click="stopWatchEffect" v-if="watchActive" class="secondary">停止监听</button>
+                <!-- v-else与v-if配对 -->
+                <button @click="startWatchEffect" v-else>开始监听</button>
+                <button @click="clearEffectData" class="danger">清空数据</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 从全局Vue对象中解构所需的API函数
+        // 这些是Vue3 Composition API的核心函数
+        const { createApp, ref, reactive, computed, watch, watchEffect, onMounted, onUnmounted } = Vue;
+        
+        // 创建Vue应用实例
+        createApp({
+            // setup函数是Composition API的入口点
+            // 在组件创建之前执行，用于组织组件逻辑
+            setup() {
+                console.log('Vue3 应用初始化...');
+                
+                // ============================================
+                // 示例1: ref - 基本类型响应式
+                // ============================================
+                
+                // ref() 用于创建响应式的基本类型数据（数字、字符串、布尔值等）
+                // 返回值是一个响应式引用对象，访问其值需要使用 .value
+                const count = ref(0);        // 创建响应式计数器，初始值0
+                const text = ref('初始文本'); // 创建响应式文本
+                const isVisible = ref(true); // 创建响应式可见性标志
+                const consoleMessage = ref(''); // 控制台消息
+                
+                // 计数器增加方法
+                const increment = () => {
+                    count.value++;  // 修改ref值必须使用 .value
+                    consoleMessage.value = `计数器增加到: ${count.value}`;
+                };
+                
+                // 更新文本方法
+                const updateText = () => {
+                    // 修改文本并添加时间戳
+                    text.value = '修改后的文本 ' + new Date().toLocaleTimeString();
+                    consoleMessage.value = '文本已更新';
+                };
+                
+                // 切换可见性方法
+                const toggleVisibility = () => {
+                    isVisible.value = !isVisible.value;  // 取反操作
+                    consoleMessage.value = `可见性切换为: ${isVisible.value ? '可见' : '不可见'}`;
+                };
+                
+                // 重置数据方法
+                const resetData = () => {
+                    count.value = 0;
+                    text.value = '初始文本';
+                    isVisible.value = true;
+                    consoleMessage.value = '数据已重置';
+                };
+
+                // ============================================
+                // 示例2: reactive - 对象响应式
+                // ============================================
+                
+                // reactive() 用于创建响应式对象
+                // 与ref不同，修改reactive对象的属性时直接赋值，无需 .value
+                const user = reactive({
+                    name: '张三',
+                    age: 25,
+                    address: {  // 嵌套对象也会被转换为响应式
+                        city: '北京',
+                        street: '朝阳区'
+                    },
+                    skills: ['HTML', 'CSS', 'JavaScript'],  // 数组也会被转换为响应式
+                    email: ''
+                });
+                
+                // 计算属性：格式化技能显示
+                // computed() 创建计算属性，当依赖的响应式数据变化时自动重新计算
+                const formatSkills = computed(() => {
+                    return user.skills.length > 0 
+                        ? user.skills.join(', ')  // 用逗号连接数组元素
+                        : '暂无技能';
+                });
+                
+                // 增加年龄方法（带边界检查）
+                const increaseAge = () => {
+                    if (user.age < 100) {  // 简单验证
+                        user.age++;
+                        consoleMessage.value = `年龄增加到: ${user.age}岁`;
+                    }
+                };
+                
+                // 添加技能方法
+                const addSkill = (skill) => {
+                    if (skill && !user.skills.includes(skill)) {  // 避免重复添加
+                        user.skills.push(skill);  // 直接修改响应式数组
+                        consoleMessage.value = `添加技能: ${skill}`;
+                    }
+                };
+                
+                // 修改城市方法
+                const changeCity = (city) => {
+                    user.address.city = city;  // 直接修改嵌套对象属性
+                    consoleMessage.value = `地址已修改为: ${city}`;
+                };
+
+                // ============================================
+                // 示例3: computed - 计算属性
+                // ============================================
+                
+                const price = ref(99.99);     // 商品单价
+                const quantity = ref(2);      // 商品数量
+                const discount = 0.8;         // 折扣率
+                
+                // 计算总价的计算属性
+                // 当price或quantity变化时，这个函数会自动重新执行
+                const totalPrice = computed(() => {
+                    console.log('计算总价...');  // 每次重新计算时输出日志
+                    return price.value * quantity.value;
+                });
+                
+                // 计算折扣价的计算属性
+                // 这个计算属性依赖于另一个计算属性totalPrice
+                const discountPrice = computed(() => {
+                    return totalPrice.value * discount;
+                });
+                
+                const firstName = ref('张');
+                const lastName = ref('三');
+                
+                // 带有getter和setter的计算属性
+                // 这种形式的computed既可以读取也可以设置
+                const fullName = computed({
+                    // getter：当读取fullName时执行
+                    get() {
+                        return `${firstName.value} ${lastName.value}`.trim();
+                    },
+                    // setter：当设置fullName时执行
+                    set(newValue) {
+                        // 将全名按空格分割为姓和名
+                        const [first, last] = newValue.split(' ');
+                        firstName.value = first || '';  // 如果first为undefined则赋空字符串
+                        lastName.value = last || '';
+                        consoleMessage.value = `全名已设置为: ${newValue}`;
+                    }
+                });
+                
+                // 增加数量方法
+                const increaseQuantity = () => {
+                    if (quantity.value < 10) {  // 最大数量限制
+                        quantity.value++;
+                        consoleMessage.value = `数量增加到: ${quantity.value}`;
+                    }
+                };
+                
+                // 减少数量方法
+                const decreaseQuantity = () => {
+                    if (quantity.value > 1) {  // 最小数量限制
+                        quantity.value--;
+                        consoleMessage.value = `数量减少到: ${quantity.value}`;
+                    }
+                };
+                
+                // 设置全名方法
+                const setFullName = (name) => {
+                    fullName.value = name;  // 这会触发计算属性的setter
+                };
+                
+                // 随机生成姓名方法
+                const randomizeName = () => {
+                    const firstNames = ['王', '李', '赵', '陈', '刘', '杨', '黄', '周'];
+                    const lastNames = ['明', '强', '芳', '伟', '秀英', '静', '军', '霞'];
+                    // 随机选择姓和名
+                    firstName.value = firstNames[Math.floor(Math.random() * firstNames.length)];
+                    lastName.value = lastNames[Math.floor(Math.random() * lastNames.length)];
+                    consoleMessage.value = `随机姓名: ${fullName.value}`;
+                };
+
+                // ============================================
+                // 示例4: watch - 监听器
+                // ============================================
+                
+                const watchCount = ref(0);         // 被监听的计数器
+                const watchInput = ref('');        // 被监听的输入
+                const prevCount = ref(0);          // 上一次计数值
+                const watchLog = ref('等待变化...'); // 监听日志
+                const inputChangeCount = ref(0);   // 输入变化次数统计
+                
+                // 响应式用户数据对象
+                const userData = reactive({ 
+                    name: '李四', 
+                    age: 30 
+                });
+                
+                // watch() 监听单个响应式值的变化
+                // 第一个参数：要监听的响应式值
+                // 第二个参数：回调函数，接收新值和旧值
+                const stopWatchCount = watch(watchCount, (newVal, oldVal) => {
+                    watchLog.value = `计数从 ${oldVal} 变为 ${newVal}`;
+                    console.log(`计数从 ${oldVal} 变为 ${newVal}`);
+                    prevCount.value = oldVal;  // 保存旧值
+                });
+                
+                // 监听多个响应式值的变化
+                // 第一个参数：要监听的响应式值数组
+                // 第二个参数：回调函数，接收新值数组和旧值数组
+                // 第三个参数：选项对象，{ immediate: true }表示立即执行一次
+                watch([watchCount, watchInput], ([newCount, newInput], [oldCount, oldInput]) => {
+                    if (newInput !== oldInput) {  // 只有输入变化时才计数
+                        inputChangeCount.value++;
+                        console.log(`输入变化次数: ${inputChangeCount.value}`);
+                    }
+                }, { immediate: true });
+                
+                // 监听响应式对象的特定属性
+                // 第一个参数：getter函数，返回要监听的值
+                // 第二个参数：回调函数，接收新值
+                watch(() => userData.age, (newVal) => {
+                    console.log('用户年龄变化:', newVal);
+                });
+                
+                // 增加被监听的计数
+                const incrementWatchCount = () => {
+                    watchCount.value++;
+                };
+                
+                // 增加用户年龄
+                const increaseUserAge = () => {
+                    if (userData.age < 100) {
+                        userData.age++;
+                    }
+                };
+
+                // ============================================
+                // 示例5: watchEffect - 自动追踪
+                // ============================================
+                
+                const effectCount = ref(0);       // 自动追踪的计数
+                const effectText = ref('');       // 自动追踪的文本
+                const combinedResult = ref('');   // 组合结果
+                let stopWatchEffectFn = null;     // 存储停止监听的函数
+                const watchActive = ref(true);    // 监听状态标志
+                
+                // 启动watchEffect监听
+                const startWatchEffect = () => {
+                    // 如果已有监听，先停止
+                    if (stopWatchEffectFn) {
+                        stopWatchEffectFn();
+                    }
+                    
+                    // watchEffect 自动追踪函数内部使用的响应式依赖
+                    // 当effectText或effectCount变化时，这个函数会自动重新执行
+                    stopWatchEffectFn = watchEffect((onCleanup) => {
+                        console.log('watchEffect 执行了');
+                        // 组合文本和计数
+                        combinedResult.value = `${effectText.value}_${effectCount.value}`;
+                        
+                        // 清理函数，在watchEffect重新执行或停止时调用
+                        onCleanup(() => {
+                            console.log('watchEffect 清理函数执行');
+                        });
+                    });
+                    
+                    watchActive.value = true;
+                    consoleMessage.value = '监听已启动';
+                };
+                
+                // 停止watchEffect监听
+                const stopWatchEffect = () => {
+                    if (stopWatchEffectFn) {
+                        stopWatchEffectFn();  // 调用返回的停止函数
+                        stopWatchEffectFn = null;
+                        watchActive.value = false;
+                        consoleMessage.value = '监听已停止';
+                    }
+                };
+                
+                // 增加自动追踪的计数
+                const incrementEffectCount = () => {
+                    effectCount.value++;
+                };
+                
+                // 清空自动追踪的数据
+                const clearEffectData = () => {
+                    effectCount.value = 0;
+                    effectText.value = '';
+                    combinedResult.value = '';
+                    consoleMessage.value = '数据已清空';
+                };
+                
+                // 初始启动监听
+                startWatchEffect();
+                
+                // ============================================
+                // 生命周期钩子
+                // ============================================
+                
+                // onMounted: 组件挂载后执行
+                onMounted(() => {
+                    console.log('组件已挂载');
+                    consoleMessage.value = '应用已准备就绪';
+                });
+                
+                // onUnmounted: 组件卸载前执行，用于清理资源
+                onUnmounted(() => {
+                    // 清理所有监听器，避免内存泄漏
+                    if (stopWatchCount) stopWatchCount();
+                    if (stopWatchEffectFn) stopWatchEffectFn();
+                    console.log('组件已卸载');
+                });
+
+                // setup函数必须返回一个对象
+                // 返回的对象中的属性和方法可以在模板中直接使用
+                return {
+                    // 示例1的响应式数据和方法
+                    count, text, isVisible, consoleMessage,
+                    increment, updateText, toggleVisibility, resetData,
+                    
+                    // 示例2的响应式数据和方法
+                    user, formatSkills,
+                    increaseAge, addSkill, changeCity,
+                    
+                    // 示例3的响应式数据和方法
+                    price, quantity, totalPrice, discountPrice,
+                    firstName, lastName, fullName,
+                    increaseQuantity, decreaseQuantity, setFullName, randomizeName,
+                    
+                    // 示例4的响应式数据和方法
+                    watchCount, watchInput, prevCount, watchLog, inputChangeCount, userData,
+                    incrementWatchCount, increaseUserAge,
+                    
+                    // 示例5的响应式数据和方法
+                    effectCount, effectText, combinedResult, watchActive,
+                    startWatchEffect, stopWatchEffect, incrementEffectCount, clearEffectData
+                };
+            }
+        }).mount('#app');  // 将Vue应用挂载到id为"app"的DOM元素上
+    </script>
+</body>
+</html>

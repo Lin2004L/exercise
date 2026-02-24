@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<!-- HTML5文档声明 -->
+<html lang="zh-CN">
+<!-- 根元素，设置语言为简体中文 -->
+<head>
+    <meta charset="UTF-8">
+    <!-- 字符编码设置为UTF-8，支持中文字符 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 响应式视口设置，确保在移动设备上正常显示 -->
+    <title>Vue3 动态组件、插槽、生命周期完整示例</title>
+    <!-- 页面标题 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- 引入Vue3 CDN版本 -->
+    
+    <style>
+        /* 全局样式重置 */
+        * { 
+            box-sizing: border-box;  /* 使用border-box盒模型，元素宽高包含内边距和边框 */
+            margin: 0;  /* 清除默认外边距 */
+            padding: 0; /* 清除默认内边距 */
+        }
+        
+        /* 页面主体样式 */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', Arial, sans-serif; 
+            /* 字体栈，优先使用系统字体，中文字体回退到Noto Sans SC */
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            /* 渐变背景，从蓝色到紫色 */
+            min-height: 100vh; /* 最小高度为视口高度 */
+        }
+        
+        /* 主容器样式 */
+        .container { 
+            max-width: 1200px;  /* 最大宽度限制 */
+            margin: 0 auto;     /* 水平居中 */
+        }
+        
+        /* 主标题样式 */
+        h1 { 
+            text-align: center; 
+            color: white; 
+            margin-bottom: 30px; 
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);  /* 文字阴影增强立体感 */
+            font-size: 2.5rem;
+        }
+        
+        /* 子标题样式 */
+        h2, h3 { 
+            color: #2c3e50;  /* 深灰色文字 */
+            margin-bottom: 20px; 
+            padding-bottom: 10px; 
+            border-bottom: 2px solid #e9ecef;  /* 底部边框分隔 */
+        }
+        
+        /* 示例区块样式 */
+        .section { 
+            background: white; 
+            border-radius: 12px; 
+            padding: 25px; 
+            margin: 20px 0; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);  /* 阴影效果 */
+            transition: all 0.3s ease;  /* 悬停动画 */
+        }
+        
+        .section:hover {
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);  /* 悬停时加深阴影 */
+        }
+        
+        /* 标签按钮容器 */
+        .tab-buttons { 
+            display: flex;  /* 弹性布局 */
+            gap: 10px;  /* 按钮间距 */
+            margin-bottom: 20px; 
+            flex-wrap: wrap;  /* 允许换行 */
+        }
+        
+        /* 标签按钮样式 */
+        .tab-button { 
+            padding: 10px 20px; 
+            background: #f8f9fa;  /* 浅灰色背景 */
+            border: 2px solid #e9ecef; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: 500;
+            transition: all 0.3s;  /* 过渡动画 */
+        }
+        
+        /* 激活状态的标签按钮 */
+        .tab-button.active { 
+            background: #42b883;  /* Vue主题绿色 */
+            color: white; 
+            border-color: #42b883; 
+        }
+        
+        /* 组件显示区域 */
+        .component-area { 
+            border: 2px solid #42b883;  /* Vue绿边框 */
+            border-radius: 8px; 
+            padding: 20px; 
+            margin: 20px 0; 
+            min-height: 200px;  /* 最小高度 */
+            background: #f8f9fa;  /* 浅灰色背景 */
+        }
+        
+        /* 生命周期日志区域 */
+        .lifecycle-log { 
+            background: #1a1a2e;  /* 深色背景 */
+            color: #81e6d9;  /* 青色文字 */
+            padding: 15px; 
+            border-radius: 8px; 
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;  /* 等宽字体 */
+            font-size: 12px; 
+            margin: 10px 0; 
+            max-height: 200px;  /* 最大高度限制 */
+            overflow-y: auto;  /* 内容超出时垂直滚动 */
+        }
+        
+        /* 生命周期日志项 */
+        .lifecycle-item { 
+            margin: 5px 0; 
+            padding: 5px; 
+            border-left: 3px solid;  /* 动态颜色边框 */
+        }
+        
+        /* 组件样式 */
+        .component { 
+            border: 1px solid #dee2e6; 
+            border-radius: 6px; 
+            padding: 15px; 
+            margin: 10px 0; 
+        }
+        
+        /* 按钮基础样式 */
+        button { 
+            background: #42b883;  /* Vue主题绿色 */
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            margin: 8px 5px; 
+            font-size: 14px; 
+            font-weight: 500;
+            transition: all 0.3s;  /* 所有属性的过渡动画 */
+        }
+        
+        /* 按钮悬停效果 */
+        button:hover { 
+            transform: translateY(-2px);  /* 轻微上浮 */
+            box-shadow: 0 4px 12px rgba(66, 184, 131, 0.4);  /* 阴影效果 */
+        }
+        
+        /* 次要按钮样式 */
+        button.secondary { 
+            background: #647eff;  /* 蓝色 */
+        }
+        
+        button.secondary:hover { 
+            box-shadow: 0 4px 12px rgba(100, 126, 255, 0.4);  /* 蓝色阴影 */
+        }
+        
+        /* 危险按钮样式 */
+        button.danger { 
+            background: #ff6b6b;  /* 红色 */
+        }
+        
+        button.danger:hover { 
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);  /* 红色阴影 */
+        }
+        
+        /* 成功按钮样式 */
+        button.success { 
+            background: #4caf50;  /* 绿色 */
+        }
+        
+        /* 插槽容器样式 */
+        .slot-box { 
+            border: 2px dashed #42b883;  /* 虚线边框 */
+            padding: 20px; 
+            margin: 10px 0; 
+            border-radius: 8px; 
+            background: white; 
+        }
+        
+        /* 插槽头部样式 */
+        .slot-header { 
+            background: #e3f2fd;  /* 浅蓝色背景 */
+            padding: 15px; 
+            border-radius: 6px; 
+            margin-bottom: 10px; 
+        }
+        
+        /* 插槽内容样式 */
+        .slot-content { 
+            background: #f3e5f5;  /* 浅紫色背景 */
+            padding: 15px; 
+            border-radius: 6px; 
+            margin-bottom: 10px; 
+        }
+        
+        /* 插槽页脚样式 */
+        .slot-footer { 
+            background: #e8f5e8;  /* 浅绿色背景 */
+            padding: 15px; 
+            border-radius: 6px; 
+        }
+        
+        /* 状态标签样式 */
+        .status { 
+            display: inline-block; 
+            padding: 4px 8px; 
+            border-radius: 4px; 
+            font-size: 12px; 
+            margin-left: 10px; 
+        }
+        
+        /* 已挂载状态 */
+        .mounted { 
+            background: #4caf50;  /* 绿色 */
+            color: white; 
+        }
+        
+        /* 未挂载状态 */
+        .unmounted { 
+            background: #f44336;  /* 红色 */
+            color: white; 
+        }
+        
+        /* 弹性布局容器 */
+        .flex { 
+            display: flex; 
+            align-items: center;  /* 垂直居中 */
+            flex-wrap: wrap;  /* 允许换行 */
+            gap: 10px;  /* 元素间距 */
+            margin: 15px 0; 
+        }
+        
+        /* 输入框样式 */
+        input { 
+            padding: 10px 12px; 
+            border: 2px solid #dee2e6; 
+            border-radius: 6px; 
+            font-size: 14px; 
+            transition: border-color 0.3s;  /* 边框过渡动画 */
+        }
+        
+        /* 输入框聚焦状态 */
+        input:focus { 
+            border-color: #42b883;  /* 聚焦时边框变为Vue绿 */
+            outline: none;  /* 移除默认轮廓线 */
+        }
+        
+        /* KeepAlive状态指示器 */
+        .keepalive-status {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .keepalive-active {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .keepalive-inactive {
+            background: #f44336;
+            color: white;
+        }
+        
+        /* 代码提示文本 */
+        .code-hint {
+            font-size: 12px;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Vue应用挂载点 -->
+    <div id="app" class="container">
+        <h1>🎯 Vue3 高级特性完整示例</h1>
+        
+        <!-- 1. 动态组件 -->
+        <div class="section">
+            <h2>1️⃣ 动态组件 (Dynamic Components)</h2>
+            
+            <!-- KeepAlive状态指示 -->
+            <div class="flex" style="justify-content: space-between; align-items: center;">
+                <div>
+                    <span class="code-hint">通过动态组件可以在同一位置切换显示不同的组件</span>
+                </div>
+                <div>
+                    <span class="keepalive-status" :class="useKeepAlive ? 'keepalive-active' : 'keepalive-inactive'">
+                        KeepAlive: {{ useKeepAlive ? '已启用' : '已禁用' }}
+                    </span>
+                </div>
+            </div>
+            
+            <!-- 标签按钮区域 -->
+            <div class="tab-buttons">
+                <!-- 遍历组件列表，生成切换按钮 -->
+                <button 
+                    v-for="(comp, index) in components" 
+                    :key="index"
+                    @click="currentComponent = comp"
+                    :class="['tab-button', { active: currentComponent === comp }]"
+                >
+                    {{ comp.name }}
+                </button>
+            </div>
+            
+            <!-- 动态组件显示区域 -->
+            <div class="component-area">
+                <!-- 使用<component>标签和:is属性实现动态组件 -->
+                <!-- KeepAlive包裹组件以保持组件状态 -->
+                <keep-alive v-if="useKeepAlive">
+                    <component 
+                        :is="currentComponent.component"
+                        :title="componentTitle"
+                        @component-event="handleComponentEvent"
+                        :key="currentComponent.name"
+                    />
+                </keep-alive>
+                <!-- 不使用KeepAlive时直接渲染组件 -->
+                <component 
+                    v-else
+                    :is="currentComponent.component"
+                    :title="componentTitle"
+                    @component-event="handleComponentEvent"
+                    :key="currentComponent.name"
+                />
+            </div>
+            
+            <!-- 控制面板 -->
+            <div class="flex">
+                <!-- 切换KeepAlive状态 -->
+                <button @click="toggleKeepAlive" class="success">
+                    {{ useKeepAlive ? '禁用' : '启用' }} KeepAlive
+                </button>
+                <!-- 输入框修改组件标题 -->
+                <input v-model="componentTitle" placeholder="请输入组件标题" style="flex: 1;">
+                <!-- 随机选择组件 -->
+                <button @click="selectRandomComponent" class="secondary">随机选择组件</button>
+            </div>
+            
+            <!-- 生命周期日志 -->
+            <div class="lifecycle-log">
+                <h4>🔍 组件生命周期日志：</h4>
+                <div v-for="(log, index) in lifecycleLog" :key="index" class="lifecycle-item" :style="{ borderColor: log.color }">
+                    {{ log.message }}
+                </div>
+                <div v-if="lifecycleLog.length === 0" style="color: #888; font-style: italic;">
+                    暂无生命周期日志
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 插槽 -->
+        <div class="section">
+            <h2>2️⃣ 插槽 (Slots)</h2>
+            <p class="code-hint">插槽允许父组件向子组件传递任意内容，包括HTML结构和组件</p>
+            
+            <!-- 2.1 默认插槽示例 -->
+            <h3>🔸 默认插槽 (Default Slot)：</h3>
+            <MySlotComponent>
+                <!-- 默认插槽内容 -->
+                <p>📌 这是传递给默认插槽的内容</p>
+                <p>🔧 可以包含任何HTML元素，如 <strong>粗体</strong>、<em>斜体</em> 等</p>
+                <p>🎨 甚至可以包含其他Vue组件</p>
+            </MySlotComponent>
+            
+            <!-- 2.2 具名插槽示例 -->
+            <h3>🔸 具名插槽 (Named Slots)：</h3>
+            <MySlotComponent>
+                <!-- 使用v-slot指令定义header插槽内容 -->
+                <template v-slot:header>
+                    <div class="slot-header">
+                        <h3>📁 自定义头部区域</h3>
+                        <p>通过具名插槽"header"传递</p>
+                        <p>插槽计数器: {{ slotCounter }}</p>
+                    </div>
+                </template>
+                
+                <!-- 使用v-slot指令定义content插槽内容 -->
+                <template v-slot:content>
+                    <div class="slot-content">
+                        <p>📄 这是自定义内容区域</p>
+                        <p>⏰ 当前时间: {{ new Date().toLocaleTimeString() }}</p>
+                        <p>📅 当前日期: {{ new Date().toLocaleDateString() }}</p>
+                    </div>
+                </template>
+                
+                <!-- 使用#简写语法定义footer插槽内容 -->
+                <template #footer>
+                    <div class="slot-footer">
+                        <p>📊 这是自定义页脚 #{{ slotCounter }}</p>
+                        <p>使用#简写语法(v-slot:footer的缩写)</p>
+                    </div>
+                </template>
+            </MySlotComponent>
+            
+            <!-- 2.3 作用域插槽示例 -->
+            <h3>🔸 作用域插槽 (Scoped Slots)：</h3>
+            <MySlotComponent>
+                <!-- 作用域插槽，从子组件接收数据 -->
+                <template v-slot:scoped="slotProps">
+                    <div style="background: #fff3e0; padding: 20px; border-radius: 6px;">
+                        <h4>🔍 从子组件获取的数据：</h4>
+                        <p>👤 用户名: {{ slotProps.user.name }}</p>
+                        <p>🎂 年龄: {{ slotProps.user.age }}岁</p>
+                        <p>📍 城市: {{ slotProps.user.city }}</p>
+                        <p>🔢 计数器: {{ slotProps.slotCounter }}</p>
+                        <div class="flex" style="margin-top: 10px;">
+                            <button @click="slotProps.updateUser" class="secondary">👆 年龄+1</button>
+                            <button @click="slotProps.user.city = '上海'" class="secondary">📍 修改城市</button>
+                        </div>
+                    </div>
+                </template>
+            </MySlotComponent>
+            
+            <!-- 2.4 插槽后备内容示例 -->
+            <h3>🔸 插槽后备内容 (Fallback Content)：</h3>
+            <MySlotComponent>
+                <!-- 不传递任何插槽内容，显示默认内容 -->
+            </MySlotComponent>
+            
+            <div class="flex" style="margin-top: 20px;">
+                <button @click="slotCounter++" class="success">🔄 更新插槽内容 (slotCounter: {{ slotCounter }})</button>
+                <button @click="resetSlotCounter" class="secondary">🔄 重置插槽计数器</button>
+            </div>
+        </div>
+
+        <!-- 3. 生命周期 -->
+        <div class="section">
+            <h2>3️⃣ 生命周期钩子 (Lifecycle Hooks)</h2>
+            <p class="code-hint">生命周期钩子允许在组件的不同阶段执行代码</p>
+            
+            <div class="flex" style="justify-content: space-between; align-items: center;">
+                <div>
+                    <!-- 控制生命周期组件显示/隐藏 -->
+                    <button @click="showLifecycleDemo = !showLifecycleDemo" class="success">
+                        {{ showLifecycleDemo ? '🚫 卸载' : '🚀 挂载' }} 生命周期演示组件
+                    </button>
+                    <button @click="updateLifecycleData" class="secondary" :disabled="!showLifecycleDemo">
+                        🔄 更新父组件数据
+                    </button>
+                </div>
+                <div>
+                    <button @click="clearLifecycleLog" class="danger">🗑️ 清空日志</button>
+                </div>
+            </div>
+            
+            <!-- 条件渲染生命周期演示组件 -->
+            <div v-if="showLifecycleDemo" style="margin-top: 20px;">
+                <!-- 传递数据到生命周期组件 -->
+                <LifecycleDemo 
+                    :data="lifecycleData" 
+                    :version="lifecycleVersion"
+                    @custom-event="handleCustomEvent"
+                />
+            </div>
+            
+            <!-- 当组件卸载时显示的提示 -->
+            <div v-else style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 8px;">
+                <h3>📭 组件已卸载</h3>
+                <p>点击"挂载生命周期演示组件"按钮重新显示组件</p>
+                <p class="code-hint">观察组件挂载、更新、卸载时的生命周期日志</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 从全局Vue对象中解构所需的API函数
+        const { 
+            createApp, 
+            ref, 
+            shallowRef,  // 浅层响应式引用，不递归转换嵌套对象
+            reactive,
+            computed,
+            onMounted, 
+            onUnmounted, 
+            onUpdated, 
+            onBeforeMount, 
+            onBeforeUpdate, 
+            onBeforeUnmount,
+            onActivated,    // 缓存组件激活时调用
+            onDeactivated,  // 缓存组件停用时调用
+            watch
+        } = Vue;
+        
+        // ============================================
+        // 1. 动态组件 - 组件A
+        // ============================================
+        const ComponentA = {
+            // 组件属性定义
+            props: ['title'],
+            // 组件事件定义
+            emits: ['component-event'],
+            setup(props, { emit }) {
+                // 本地响应式数据
+                const localData = ref('这是组件A的本地数据');
+                const inputValue = ref('');
+                const activationCount = ref(0);  // 组件激活次数计数器
+                
+                // 发送事件到父组件
+                const sendEvent = () => {
+                    if (inputValue.value.trim()) {
+                        emit('component-event', `来自组件A: ${inputValue.value}`);
+                        inputValue.value = '';  // 清空输入框
+                    }
+                };
+                
+                // 生命周期钩子
+                onMounted(() => {
+                    console.log('🚀 ComponentA 已挂载');
+                });
+                
+                onUnmounted(() => {
+                    console.log('🗑️ ComponentA 已卸载');
+                });
+                
+                // KeepAlive相关钩子
+                onActivated(() => {
+                    activationCount.value++;
+                    console.log(`🔄 ComponentA 被激活 (第${activationCount.value}次)`);
+                });
+                
+                onDeactivated(() => {
+                    console.log('⏸️ ComponentA 被停用');
+                });
+                
+                return { 
+                    localData, 
+                    inputValue, 
+                    activationCount,
+                    sendEvent 
+                };
+            },
+            // 组件模板
+            template: `
+                <div class="component" style="background: #e3f2fd; border-color: #42b883;">
+                    <h3>📦 组件A: {{ title }}</h3>
+                    <p>📄 {{ localData }}</p>
+                    <p>🔢 组件激活次数: {{ activationCount }}</p>
+                    <div class="flex" style="margin: 15px 0;">
+                        <input v-model="inputValue" placeholder="输入内容并发送事件" style="flex: 1; padding: 8px;">
+                        <button @click="sendEvent" :disabled="!inputValue.trim()">📤 发送事件</button>
+                    </div>
+                    <p class="code-hint">💡 试试输入一些内容，然后切换组件，观察KeepAlive效果</p>
+                </div>
+            `
+        };
+        
+        // ============================================
+        // 2. 动态组件 - 组件B
+        // ============================================
+        const ComponentB = {
+            props: ['title'],
+            emits: ['component-event'],
+            setup(props, { emit }) {
+                const count = ref(0);
+                const mountedTime = ref('');
+                const lastUpdated = ref('');
+                
+                const sendEvent = () => {
+                    emit('component-event', `来自组件B: 当前计数=${count.value}`);
+                };
+                
+                const updateTime = () => {
+                    lastUpdated.value = new Date().toLocaleTimeString();
+                };
+                
+                onMounted(() => {
+                    mountedTime.value = new Date().toLocaleTimeString();
+                    updateTime();
+                    console.log('🚀 ComponentB 已挂载');
+                });
+                
+                onUnmounted(() => {
+                    console.log('🗑️ ComponentB 已卸载');
+                });
+                
+                // 监听count变化
+                watch(count, () => {
+                    updateTime();
+                });
+                
+                return { 
+                    count, 
+                    mountedTime, 
+                    lastUpdated, 
+                    sendEvent 
+                };
+            },
+            template: `
+                <div class="component" style="background: #f3e5f5; border-color: #647eff;">
+                    <h3>📦 组件B: {{ title }}</h3>
+                    <p>🔢 当前计数: <strong>{{ count }}</strong></p>
+                    <p>⏰ 挂载时间: {{ mountedTime }}</p>
+                    <p>🔄 最后更新: {{ lastUpdated }}</p>
+                    <div class="flex" style="margin: 15px 0;">
+                        <button @click="count++">➕ 加1</button>
+                        <button @click="count--">➖ 减1</button>
+                        <button @click="count = 0" class="secondary">🔄 重置</button>
+                        <button @click="sendEvent" class="success">📤 发送事件</button>
+                    </div>
+                </div>
+            `
+        };
+        
+        // ============================================
+        // 3. 动态组件 - 组件C
+        // ============================================
+        const ComponentC = {
+            props: ['title'],
+            emits: ['component-event'],
+            setup(props, { emit }) {
+                const items = ref(['Vue.js', 'React', 'Angular', 'Svelte', 'Next.js']);
+                const newItem = ref('');
+                
+                const sendEvent = () => {
+                    emit('component-event', `来自组件C: 包含${items.value.length}个框架`);
+                };
+                
+                const addItem = () => {
+                    if (newItem.value.trim() && !items.value.includes(newItem.value.trim())) {
+                        items.value.push(newItem.value.trim());
+                        newItem.value = '';
+                    }
+                };
+                
+                const removeItem = (index) => {
+                    items.value.splice(index, 1);
+                };
+                
+                onMounted(() => {
+                    console.log('🚀 ComponentC 已挂载');
+                });
+                
+                onUnmounted(() => {
+                    console.log('🗑️ ComponentC 已卸载');
+                });
+                
+                return { 
+                    items, 
+                    newItem, 
+                    sendEvent, 
+                    addItem, 
+                    removeItem 
+                };
+            },
+            template: `
+                <div class="component" style="background: #e8f5e8; border-color: #4caf50;">
+                    <h3>📦 组件C: {{ title }}</h3>
+                    <p>📋 前端框架列表 (共{{ items.length }}个):</p>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li v-for="(item, index) in items" :key="index" style="margin: 5px 0;">
+                            {{ item }}
+                            <button @click="removeItem(index)" style="padding: 2px 8px; margin-left: 10px; font-size: 12px;" class="danger">删除</button>
+                        </li>
+                    </ul>
+                    <div class="flex" style="margin: 15px 0;">
+                        <input v-model="newItem" placeholder="添加新框架" style="flex: 1; padding: 8px;">
+                        <button @click="addItem" :disabled="!newItem.trim()" class="success">➕ 添加</button>
+                        <button @click="sendEvent" class="secondary">📤 发送事件</button>
+                    </div>
+                </div>
+            `
+        };
+        
+        // ============================================
+        // 4. 插槽组件
+        // ============================================
+        const MySlotComponent = {
+            setup() {
+                const slotCounter = ref(0);
+                const user = ref({
+                    name: '张三',
+                    age: 25,
+                    city: '北京'
+                });
+                
+                // 更新用户信息
+                const updateUser = () => {
+                    user.value.age++;
+                    slotCounter.value++;
+                };
+                
+                // 修改用户城市
+                const changeCity = (city) => {
+                    user.value.city = city;
+                };
+                
+                return { 
+                    slotCounter, 
+                    user, 
+                    updateUser, 
+                    changeCity 
+                };
+            },
+            template: `
+                <div class="slot-box">
+                    <!-- 默认插槽 -->
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: #42b883; margin-bottom: 10px;">🔸 默认插槽:</h4>
+                        <div v-if="$slots.default" style="background: #f8f9fa; padding: 15px; border-radius: 6px;">
+                            <slot></slot>
+                        </div>
+                        <!-- 默认插槽的后备内容 -->
+                        <div v-else style="background: #f8f9fa; padding: 15px; border-radius: 6px; color: #888; font-style: italic;">
+                            📍 这是默认插槽的后备内容
+                            <p>当父组件没有提供默认插槽内容时显示</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 具名插槽 -->
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: #647eff; margin-bottom: 10px;">🔸 具名插槽:</h4>
+                        
+                        <!-- header插槽 -->
+                        <div style="margin-bottom: 10px;">
+                            <h5 style="color: #666;">头部插槽 (header):</h5>
+                            <div v-if="$slots.header">
+                                <slot name="header"></slot>
+                            </div>
+                            <div v-else style="background: #f8f9fa; padding: 10px; border-radius: 6px; color: #888;">
+                                📍 默认头部内容
+                            </div>
+                        </div>
+                        
+                        <!-- content插槽 -->
+                        <div style="margin-bottom: 10px;">
+                            <h5 style="color: #666;">内容插槽 (content):</h5>
+                            <div v-if="$slots.content">
+                                <slot name="content"></slot>
+                            </div>
+                            <div v-else style="background: #f8f9fa; padding: 10px; border-radius: 6px; color: #888;">
+                                📍 默认内容区域
+                            </div>
+                        </div>
+                        
+                        <!-- footer插槽 -->
+                        <div>
+                            <h5 style="color: #666;">页脚插槽 (footer):</h5>
+                            <div v-if="$slots.footer">
+                                <slot name="footer"></slot>
+                            </div>
+                            <div v-else style="background: #f8f9fa; padding: 10px; border-radius: 6px; color: #888;">
+                                📍 默认页脚内容
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 作用域插槽 -->
+                    <div style="margin-top: 20px;">
+                        <h4 style="color: #9c27b0; margin-bottom: 10px;">🔸 作用域插槽:</h4>
+                        <div v-if="$slots.scoped">
+                            <!-- 将数据传递给父组件 -->
+                            <slot name="scoped" :user="user" :slotCounter="slotCounter" :updateUser="updateUser"></slot>
+                        </div>
+                        <!-- 作用域插槽的后备内容 -->
+                        <div v-else style="background: #f8f9fa; padding: 15px; border-radius: 6px; color: #888;">
+                            📍 作用域插槽默认内容
+                            <p>子组件数据: {{ user.name }}, {{ user.age }}岁, {{ user.city }}</p>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+        
+        // ============================================
+        // 5. 生命周期演示组件
+        // ============================================
+        const LifecycleDemo = {
+            props: ['data', 'version'],
+            emits: ['custom-event'],
+            setup(props, { emit }) {
+                const localData = ref('初始本地数据');
+                const mounted = ref(false);
+                const updateCount = ref(0);
+                const log = ref([]);
+                
+                // 添加日志
+                const addLog = (message, color = '#4caf50') => {
+                    const time = new Date().toLocaleTimeString();
+                    log.value.unshift({ 
+                        time, 
+                        message, 
+                        color,
+                        updateCount: updateCount.value
+                    });
+                    // 限制日志数量
+                    if (log.value.length > 15) {
+                        log.value.pop();
+                    }
+                };
+                
+                // 生命周期钩子
+                onBeforeMount(() => {
+                    addLog('🚧 onBeforeMount: 组件挂载前', '#ff9800');
+                });
+                
+                onMounted(() => {
+                    addLog('✅ onMounted: 组件已挂载', '#4caf50');
+                    mounted.value = true;
+                    emit('custom-event', '组件已挂载');
+                });
+                
+                onBeforeUpdate(() => {
+                    addLog('🔄 onBeforeUpdate: 组件更新前', '#2196f3');
+                });
+                
+                onUpdated(() => {
+                    updateCount.value++;
+                    addLog('📝 onUpdated: 组件已更新', '#9c27b0');
+                });
+                
+                onBeforeUnmount(() => {
+                    addLog('⚠️ onBeforeUnmount: 组件卸载前', '#f44336');
+                });
+                
+                onUnmounted(() => {
+                    addLog('🗑️ onUnmounted: 组件已卸载', '#f44336');
+                });
+                
+                // 监听props变化
+                watch(() => props.data, (newVal, oldVal) => {
+                    addLog(`📊 props.data变化: "${oldVal}" → "${newVal}"`, '#ff9800');
+                });
+                
+                watch(() => props.version, (newVal, oldVal) => {
+                    addLog(`🔄 props.version变化: ${oldVal} → ${newVal}`, '#2196f3');
+                });
+                
+                const updateLocalData = () => {
+                    localData.value = '修改后的数据 ' + new Date().toLocaleTimeString();
+                };
+                
+                const sendCustomEvent = () => {
+                    emit('custom-event', '自定义事件触发 ' + new Date().toLocaleTimeString());
+                };
+                
+                return { 
+                    localData, 
+                    mounted, 
+                    updateCount,
+                    log, 
+                    updateLocalData,
+                    sendCustomEvent
+                };
+            },
+            template: `
+                <div class="component" style="background: #fff8e1; border-color: #ff9800;">
+                    <h3>🔬 生命周期演示组件 
+                        <span class="status" :class="mounted ? 'mounted' : 'unmounted'">
+                            {{ mounted ? '✅ 已挂载' : '❌ 未挂载' }}
+                        </span>
+                    </h3>
+                    <p>📥 Props数据: <strong>{{ data }}</strong></p>
+                    <p>📥 Props版本: <strong>v{{ version }}</strong></p>
+                    <p>💾 本地数据: <strong>{{ localData }}</strong></p>
+                    <p>🔄 更新次数: <strong>{{ updateCount }}</strong></p>
+                    <div class="flex" style="margin: 15px 0;">
+                        <button @click="updateLocalData" class="success">🔄 更新本地数据</button>
+                        <button @click="localData = '重置的数据'" class="secondary">🔄 重置本地数据</button>
+                        <button @click="sendCustomEvent" class="secondary">📤 发送自定义事件</button>
+                    </div>
+                    <div class="lifecycle-log">
+                        <h4>📋 组件生命周期日志 (共{{ log.length }}条):</h4>
+                        <div v-for="(item, index) in log" :key="index" class="lifecycle-item" :style="{ borderColor: item.color }">
+                            [{{ item.time }}] [更新{{ item.updateCount }}] {{ item.message }}
+                        </div>
+                        <div v-if="log.length === 0" style="color: #888; font-style: italic; padding: 10px;">
+                            暂无生命周期日志
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+        
+        // ============================================
+        // 主应用
+        // ============================================
+        const app = createApp({
+            components: { 
+                ComponentA, 
+                ComponentB, 
+                ComponentC, 
+                MySlotComponent, 
+                LifecycleDemo 
+            },
+            setup() {
+                console.log('🚀 Vue3 高级特性示例初始化...');
+                
+                // ============================================
+                // 动态组件相关
+                // ============================================
+                const components = [
+                    { name: '📦 组件A (可输入)', component: ComponentA },
+                    { name: '🔢 组件B (计数器)', component: ComponentB },
+                    { name: '📋 组件C (列表)', component: ComponentC }
+                ];
+                const currentComponent = shallowRef(components[0]);
+                const componentTitle = ref('Vue3动态组件演示');
+                const useKeepAlive = ref(true);
+                const lifecycleLog = ref([]);
+                
+                // 添加生命周期日志
+                const addLifecycleLog = (message) => {
+                    const colors = {
+                        '挂载': '#4caf50',
+                        '卸载': '#f44336',
+                        '更新': '#2196f3',
+                        '切换': '#9c27b0',
+                        '事件': '#ff9800'
+                    };
+                    
+                    let color = '#666';
+                    for (const [key, value] of Object.entries(colors)) {
+                        if (message.includes(key)) {
+                            color = value;
+                            break;
+                        }
+                    }
+                    
+                    const time = new Date().toLocaleTimeString();
+                    lifecycleLog.value.unshift({ 
+                        time, 
+                        message, 
+                        color 
+                    });
+                    if (lifecycleLog.value.length > 15) {
+                        lifecycleLog.value.pop();
+                    }
+                };
+                
+                // 处理组件事件
+                const handleComponentEvent = (message) => {
+                    addLifecycleLog(`📤 收到组件事件: ${message}`);
+                };
+                
+                // 切换KeepAlive状态
+                const toggleKeepAlive = () => {
+                    useKeepAlive.value = !useKeepAlive.value;
+                    addLifecycleLog(`${useKeepAlive.value ? '✅ 启用' : '❌ 禁用'} KeepAlive`);
+                };
+                
+                // 随机选择组件
+                const selectRandomComponent = () => {
+                    const randomIndex = Math.floor(Math.random() * components.length);
+                    currentComponent.value = components[randomIndex];
+                    addLifecycleLog(`🎲 随机切换到: ${components[randomIndex].name}`);
+                };
+                
+                // 监听当前组件变化
+                watch(() => currentComponent.value, (newComp, oldComp) => {
+                    if (oldComp) {
+                        addLifecycleLog(`🔄 组件切换: ${oldComp.name} → ${newComp.name}`);
+                    }
+                });
+                
+                // ============================================
+                // 插槽相关
+                // ============================================
+                const slotCounter = ref(1);
+                
+                // 重置插槽计数器
+                const resetSlotCounter = () => {
+                    slotCounter.value = 0;
+                    addLifecycleLog('🔄 重置插槽计数器');
+                };
+                
+                // ============================================
+                // 生命周期相关
+                // ============================================
+                const showLifecycleDemo = ref(true);
+                const lifecycleData = ref('父组件初始数据');
+                const lifecycleVersion = ref(1);
+                
+                // 更新生命周期组件数据
+                const updateLifecycleData = () => {
+                    lifecycleData.value = '更新的数据 ' + new Date().toLocaleTimeString();
+                    lifecycleVersion.value++;
+                    addLifecycleLog(`🔄 更新父组件数据 (v${lifecycleVersion.value})`);
+                };
+                
+                // 处理自定义事件
+                const handleCustomEvent = (message) => {
+                    addLifecycleLog(`📤 收到自定义事件: ${message}`);
+                };
+                
+                // 清空日志
+                const clearLifecycleLog = () => {
+                    lifecycleLog.value = [];
+                    addLifecycleLog('🗑️ 清空生命周期日志');
+                };
+                
+                // 父组件生命周期钩子
+                onMounted(() => {
+                    addLifecycleLog('✅ 父组件已挂载');
+                });
+                
+                onBeforeUnmount(() => {
+                    addLifecycleLog('⚠️ 父组件即将卸载');
+                });
+                
+                return {
+                    // 动态组件
+                    components,
+                    currentComponent,
+                    componentTitle,
+                    useKeepAlive,
+                    lifecycleLog,
+                    handleComponentEvent,
+                    toggleKeepAlive,
+                    selectRandomComponent,
+                    
+                    // 插槽
+                    slotCounter,
+                    resetSlotCounter,
+                    
+                    // 生命周期
+                    showLifecycleDemo,
+                    lifecycleData,
+                    lifecycleVersion,
+                    updateLifecycleData,
+                    handleCustomEvent,
+                    clearLifecycleLog
+                };
+            }
+        });
+
+        // 将Vue应用挂载到id为"app"的DOM元素上
+        app.mount('#app');
+    </script>
+</body>
+</html>

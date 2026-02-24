@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<!-- HTML5文档声明 -->
+<html lang="zh-CN">
+<!-- 根元素，设置语言为简体中文 -->
+<head>
+    <meta charset="UTF-8">
+    <!-- 字符编码设置为UTF-8，支持中文字符 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 响应式视口设置，确保在移动设备上正常显示 -->
+    <title>Vue3 自定义指令和高级特性完整示例</title>
+    <!-- 页面标题 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- 引入Vue3 CDN版本 -->
+    
+    <style>
+        /* 全局样式重置 */
+        * { 
+            box-sizing: border-box;  /* 使用border-box盒模型，元素宽高包含内边距和边框 */
+            margin: 0;  /* 清除默认外边距 */
+            padding: 0; /* 清除默认内边距 */
+        }
+        
+        /* 页面主体样式 */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', Arial, sans-serif; 
+            /* 字体栈，优先使用系统字体，中文字体回退到Noto Sans SC */
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            /* 渐变背景，从蓝色到紫色 */
+            min-height: 100vh; /* 最小高度为视口高度 */
+        }
+        
+        /* 主容器样式 */
+        .container { 
+            max-width: 1200px;  /* 最大宽度限制 */
+            margin: 0 auto;     /* 水平居中 */
+        }
+        
+        /* 主标题样式 */
+        h1 { 
+            text-align: center; 
+            color: white; 
+            margin-bottom: 30px; 
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);  /* 文字阴影增强立体感 */
+            font-size: 2.5rem;
+        }
+        
+        /* 子标题样式 */
+        h2, h3 { 
+            color: #2c3e50;  /* 深灰色文字 */
+            margin-bottom: 20px; 
+            padding-bottom: 10px; 
+            border-bottom: 2px solid #e9ecef;  /* 底部边框分隔 */
+        }
+        
+        /* 示例区块样式 */
+        .section { 
+            background: white; 
+            border-radius: 12px; 
+            padding: 25px; 
+            margin: 20px 0; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);  /* 阴影效果 */
+            transition: all 0.3s ease;  /* 悬停动画 */
+        }
+        
+        .section:hover {
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);  /* 悬停时加深阴影 */
+        }
+        
+        /* 演示框样式 */
+        .demo-box { 
+            border: 2px solid #e0e0e0; 
+            border-radius: 8px; 
+            padding: 20px; 
+            margin: 15px 0; 
+            background: #f8f9fa;  /* 浅灰色背景 */
+        }
+        
+        /* 自定义指令演示样式 */
+        .directive-demo { 
+            border-left: 4px solid;  /* 左侧彩色边框 */
+            padding: 15px; 
+            margin: 10px 0; 
+        }
+        
+        .demo-1 { 
+            border-color: #ff6b6b;  /* 红色边框 */
+            background: #fff5f5;     /* 浅红色背景 */
+        }
+        
+        .demo-2 { 
+            border-color: #4ecdc4;  /* 青色边框 */
+            background: #f0f9f8;    /* 浅青色背景 */
+        }
+        
+        .demo-3 { 
+            border-color: #45b7d1;  /* 蓝色边框 */
+            background: #f0f9ff;    /* 浅蓝色背景 */
+        }
+        
+        .demo-4 { 
+            border-color: #96ceb4;  /* 绿色边框 */
+            background: #f0f9f4;    /* 浅绿色背景 */
+        }
+        
+        .demo-5 { 
+            border-color: #feca57;  /* 黄色边框 */
+            background: #fff9e6;    /* 浅黄色背景 */
+        }
+        
+        /* 按钮基础样式 */
+        button { 
+            background: #42b883;  /* Vue主题绿色 */
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            margin: 8px 5px; 
+            font-size: 14px; 
+            font-weight: 500;
+            transition: all 0.3s;  /* 所有属性的过渡动画 */
+        }
+        
+        /* 按钮悬停效果 */
+        button:hover { 
+            transform: translateY(-2px);  /* 轻微上浮 */
+            box-shadow: 0 4px 12px rgba(66, 184, 131, 0.4);  /* 阴影效果 */
+        }
+        
+        /* 次要按钮样式 */
+        button.secondary { 
+            background: #647eff;  /* 蓝色 */
+        }
+        
+        button.secondary:hover { 
+            box-shadow: 0 4px 12px rgba(100, 126, 255, 0.4);  /* 蓝色阴影 */
+        }
+        
+        /* 危险按钮样式 */
+        button.danger { 
+            background: #ff6b6b;  /* 红色 */
+        }
+        
+        button.danger:hover { 
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);  /* 红色阴影 */
+        }
+        
+        /* 成功按钮样式 */
+        button.success { 
+            background: #4caf50;  /* 绿色 */
+        }
+        
+        /* 警告按钮样式 */
+        button.warning { 
+            background: #feca57;  /* 黄色 */
+            color: #333;  /* 深色文字 */
+        }
+        
+        /* 输入框、文本域、选择框样式 */
+        input, textarea, select { 
+            padding: 10px; 
+            border: 2px solid #ddd; 
+            border-radius: 6px; 
+            margin: 8px 5px; 
+            width: 200px; 
+            transition: border 0.3s;  /* 边框过渡动画 */
+        }
+        
+        /* 输入框聚焦状态 */
+        input:focus, textarea:focus, select:focus { 
+            border-color: #42b883;  /* 聚焦时边框变为Vue绿 */
+            outline: none;          /* 移除默认轮廓线 */
+        }
+        
+        /* 点击外部演示框样式 */
+        .click-outside-box { 
+            border: 2px solid #42b883;  /* Vue绿边框 */
+            padding: 30px; 
+            background: #f0f9f4;  /* 浅绿色背景 */
+            border-radius: 8px; 
+            margin: 10px 0; 
+        }
+        
+        /* Teleport模态框样式 */
+        .teleport-box { 
+            position: fixed;  /* 固定定位 */
+            top: 20px; 
+            right: 20px; 
+            background: #333;  /* 深色背景 */
+            color: white; 
+            padding: 15px; 
+            border-radius: 8px; 
+            z-index: 1000;  /* 高z-index确保在最上层 */
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* Suspense容器样式 */
+        .suspense-container { 
+            border: 2px dashed #647eff;  /* 蓝色虚线边框 */
+            padding: 20px; 
+            border-radius: 8px; 
+            margin: 20px 0; 
+        }
+        
+        /* 加载中样式 */
+        .loading { 
+            color: #647eff;  /* 蓝色文字 */
+            font-style: italic; 
+        }
+        
+        /* 内容样式 */
+        .content { 
+            color: #42b883;  /* Vue绿文字 */
+        }
+        
+        /* 工具提示容器 */
+        .tooltip { 
+            position: relative;  /* 相对定位 */
+            display: inline-block; 
+        }
+        
+        /* 工具提示文本 */
+        .tooltip-text { 
+            visibility: hidden;  /* 默认隐藏 */
+            background: #333;  /* 深色背景 */
+            color: white; 
+            padding: 5px; 
+            border-radius: 4px; 
+            position: absolute;  /* 绝对定位 */
+            z-index: 1;  /* 确保在最上层 */
+            bottom: 125%;  /* 显示在元素上方 */
+            left: 50%;  /* 水平居中 */
+            transform: translateX(-50%);  /* 水平居中 */
+            white-space: nowrap;  /* 不换行 */
+        }
+        
+        /* 工具提示悬停状态 */
+        .tooltip:hover .tooltip-text { 
+            visibility: visible;  /* 悬停时显示 */
+        }
+        
+        /* 弹性布局容器 */
+        .flex { 
+            display: flex; 
+            align-items: center;  /* 垂直居中 */
+            flex-wrap: wrap;  /* 允许换行 */
+            gap: 10px;  /* 元素间距 */
+            margin: 15px 0; 
+        }
+        
+        /* 代码提示文本 */
+        .code-hint {
+            font-size: 12px;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        
+        /* 状态指示器样式 */
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-active {
+            background: #4caf50;  /* 绿色表示激活 */
+        }
+        
+        .status-inactive {
+            background: #f44336;  /* 红色表示非激活 */
+        }
+        
+        /* 模态框遮罩 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+        
+        /* 模态框内容 */
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Vue应用挂载点 -->
+    <div id="app" class="container">
+        <h1>🎯 Vue3 高级特性完整示例</h1>
+        
+        <!-- 1. 自定义指令 -->
+        <div class="section">
+            <h2>1️⃣ 自定义指令 (Custom Directives)</h2>
+            <p class="code-hint">自定义指令允许你为DOM元素添加自定义行为，是Vue.js的核心特性之一</p>
+            
+            <!-- 1.1 自动聚焦指令 -->
+            <div class="directive-demo demo-1">
+                <h3>✨ v-focus 自动聚焦</h3>
+                <p class="code-hint">这个指令在元素挂载时自动获得焦点，适用于登录页面的用户名输入框等场景</p>
+                <input v-focus placeholder="页面加载时自动聚焦..." style="width: 300px;">
+                <p class="tooltip">🔍 鼠标悬停查看提示
+                    <span class="tooltip-text">这个输入框在页面加载时会自动获得焦点</span>
+                </p>
+            </div>
+            
+            <!-- 1.2 颜色指令 -->
+            <div class="directive-demo demo-2">
+                <h3>🎨 v-color 颜色指令</h3>
+                <p class="code-hint">这个指令可以动态设置元素的文字颜色，支持响应式更新</p>
+                <p v-color="color1">📌 这段文字是{{ color1 }}色的</p>
+                <p v-color="color2">📌 这段文字是{{ color2 }}色的</p>
+                <p v-color="dynamicColor">🔄 动态颜色: {{ dynamicColor }}</p>
+                <div class="flex" style="margin-top: 10px;">
+                    <button @click="dynamicColor = '#ff6b6b'" style="background: #ff6b6b;">🔴 红色</button>
+                    <button @click="dynamicColor = '#4ecdc4'" style="background: #4ecdc4;">🟢 青色</button>
+                    <button @click="dynamicColor = '#45b7d1'" style="background: #45b7d1;">🔵 蓝色</button>
+                    <button @click="dynamicColor = '#96ceb4'" style="background: #96ceb4;">🟩 绿色</button>
+                    <button @click="dynamicColor = '#feca57'" style="background: #feca57; color: #333;">🟡 黄色</button>
+                </div>
+            </div>
+            
+            <!-- 1.3 权限指令 -->
+            <div class="directive-demo demo-3">
+                <h3>🔐 v-permission 权限指令</h3>
+                <p class="code-hint">这个指令根据用户角色控制元素的显示/隐藏，常用于权限管理系统</p>
+                <p>当前用户角色: <strong>{{ userRole }}</strong></p>
+                <div class="flex" style="margin: 10px 0;">
+                    <button v-permission="'admin'">👑 管理员按钮</button>
+                    <button v-permission="'editor'">✏️ 编辑按钮</button>
+                    <button v-permission="'user'">👤 用户按钮</button>
+                    <button v-permission="'guest'">👥 游客按钮</button>
+                </div>
+                <div class="flex" style="margin-top: 10px;">
+                    <button @click="userRole = 'admin'" class="secondary">👑 切换为管理员</button>
+                    <button @click="userRole = 'editor'">✏️ 切换为编辑</button>
+                    <button @click="userRole = 'user'">👤 切换为用户</button>
+                    <button @click="userRole = 'guest'">👥 切换为游客</button>
+                </div>
+            </div>
+            
+            <!-- 1.4 点击外部指令 -->
+            <div class="directive-demo demo-4">
+                <h3>🖱️ v-click-outside 点击外部指令</h3>
+                <p class="code-hint">这个指令在点击元素外部时触发回调函数，常用于下拉菜单、模态框等组件</p>
+                <div v-click-outside="onClickOutside" class="click-outside-box">
+                    <p>📦 点击这个框外部试试</p>
+                    <p>📊 框内点击次数: {{ clickInsideCount }}</p>
+                    <button @click="clickInsideCount++">👆 框内点击</button>
+                </div>
+                <p>📊 外部点击次数: {{ clickOutsideCount }}</p>
+            </div>
+            
+            <!-- 1.5 长按指令 -->
+            <div class="directive-demo demo-5">
+                <h3>⏱️ v-longpress 长按指令</h3>
+                <p class="code-hint">这个指令在长按元素2秒后触发回调函数，适用于移动端手势操作</p>
+                <button v-longpress="onLongPress" class="warning">
+                    👆 长按我2秒触发事件
+                </button>
+                <p>📊 长按触发次数: {{ longPressCount }}</p>
+                <p class="code-hint">💡 长按2秒后会有弹窗提示</p>
+            </div>
+        </div>
+
+        <!-- 2. Teleport -->
+        <div class="section">
+            <h2>2️⃣ Teleport 传送</h2>
+            <p class="code-hint">Teleport可以将组件渲染到DOM中的任意位置，常用于模态框、通知、下拉菜单等</p>
+            
+            <div class="demo-box">
+                <p>🚀 点击按钮将内容传送到不同位置</p>
+                <div class="flex">
+                    <button @click="showModal = true" class="success">📦 打开模态框 (传送到body)</button>
+                    <button @click="showTooltip = !showTooltip" class="secondary">
+                        {{ showTooltip ? '❌ 关闭' : '📤 打开' }} 工具提示 (传送到指定元素)
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 传送到 body 的模态框 -->
+            <teleport to="body" v-if="showModal">
+                <div class="modal-overlay" @click.self="showModal = false">
+                    <div class="modal-content">
+                        <h3>🚀 Teleport 模态框</h3>
+                        <p>📌 这个内容被传送到 body 末尾</p>
+                        <p>✨ 优点: 避免CSS层级问题，可以脱离父组件的样式限制</p>
+                        <p>🎯 应用场景: 模态框、通知、全局提示等</p>
+                        <div class="flex" style="margin-top: 20px;">
+                            <button @click="showModal = false" class="success">✅ 确定</button>
+                            <button @click="showModal = false" class="secondary">❌ 取消</button>
+                        </div>
+                    </div>
+                </div>
+            </teleport>
+            
+            <!-- 传送到指定元素的目标容器 -->
+            <div id="custom-target" style="border: 2px solid #647eff; padding: 20px; margin: 20px 0; position: relative; background: #f0f5ff;">
+                <p>🎯 目标容器 (id="custom-target")</p>
+                <teleport to="#custom-target" v-if="showTooltip">
+                    <div style="background: #647eff; color: white; padding: 10px; border-radius: 4px; position: absolute; top: -40px; left: 0; box-shadow: 0 4px 12px rgba(100, 126, 255, 0.4);">
+                        📤 传送到指定容器
+                    </div>
+                </teleport>
+            </div>
+        </div>
+
+        <!-- 3. Suspense -->
+        <div class="section">
+            <h2>3️⃣ Suspense 异步组件</h2>
+            <p class="code-hint">Suspense组件用于处理异步组件的加载状态，可以显示加载中的占位内容</p>
+            
+            <div class="demo-box">
+                <div class="flex">
+                    <button @click="loadAsyncComponent" :disabled="isLoading" class="success">
+                        {{ isLoading ? '⏳ 加载中...' : '🚀 加载异步组件' }}
+                    </button>
+                    <button @click="reloadAsyncComponent" class="secondary" :disabled="!showAsyncComponent">🔄 重新加载</button>
+                </div>
+                <p class="code-hint">💡 异步组件会延迟2秒加载，模拟网络请求</p>
+            </div>
+            
+            <!-- Suspense组件包裹异步组件 -->
+            <Suspense v-if="showAsyncComponent">
+                <!-- 默认插槽：异步组件 -->
+                <template #default>
+                    <AsyncComponent />
+                </template>
+                <!-- 后备插槽：加载中状态 -->
+                <template #fallback>
+                    <div class="suspense-container">
+                        <p class="loading">⏳ 异步组件加载中...</p>
+                        <div style="margin-top: 10px;">
+                            <div style="width: 100%; height: 4px; background: #e0e0e0; border-radius: 2px; overflow: hidden;">
+                                <div :style="{width: loadingProgress + '%', height: '100%', background: '#647eff', transition: 'width 0.3s'}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </Suspense>
+        </div>
+
+        <!-- 4. 组合式函数 -->
+        <div class="section">
+            <h2>4️⃣ 组合式函数 (Composables)</h2>
+            <p class="code-hint">组合式函数是Vue3的核心特性之一，用于封装可重用的逻辑代码</p>
+            
+            <!-- 4.1 鼠标位置跟踪 -->
+            <div class="directive-demo demo-1">
+                <h3>🖱️ useMouse 鼠标位置跟踪</h3>
+                <p class="code-hint">这个组合式函数跟踪鼠标位置和点击次数，可以用于拖拽、绘图等场景</p>
+                <p>📍 鼠标位置: X={{ mouseX }}, Y={{ mouseY }}</p>
+                <p>👆 点击次数: {{ clickCount }}</p>
+                <div style="height: 100px; border: 2px dashed #ff6b6b; display: flex; align-items: center; justify-content: center; margin: 10px 0; background: rgba(255, 107, 107, 0.1);">
+                    🎯 在这个区域移动鼠标
+                </div>
+            </div>
+            
+            <!-- 4.2 窗口尺寸监控 -->
+            <div class="directive-demo demo-2">
+                <h3>📱 useWindowSize 窗口尺寸监控</h3>
+                <p class="code-hint">这个组合式函数监控窗口尺寸变化，可以用于响应式设计、自适应布局等</p>
+                <p>📏 窗口尺寸: {{ windowWidth }} x {{ windowHeight }} px</p>
+                <p>📱 设备类型: {{ isMobile ? '📱 移动端' : '🖥️ 桌面端' }}</p>
+                <p>🔄 窗口尺寸变化次数: {{ resizeCount }}</p>
+                <div class="flex" style="margin-top: 10px;">
+                    <button @click="triggerResize" class="secondary">🔄 触发resize事件</button>
+                    <button @click="resetResizeCount" class="warning">🔄 重置变化次数</button>
+                </div>
+            </div>
+            
+            <!-- 4.3 倒计时 -->
+            <div class="directive-demo demo-3">
+                <h3>⏱️ useCountdown 倒计时</h3>
+                <p class="code-hint">这个组合式函数实现倒计时功能，可以用于验证码、限时操作等场景</p>
+                <p>⏰ 倒计时: {{ countdown }} 秒</p>
+                <div class="flex" style="margin-top: 10px;">
+                    <button @click="startCountdown(5)" :disabled="countdown > 0" class="success">⏱️ 开始5秒倒计时</button>
+                    <button @click="startCountdown(10)" :disabled="countdown > 0" class="secondary">⏱️ 开始10秒倒计时</button>
+                    <button @click="startCountdown(30)" :disabled="countdown > 0" class="secondary">⏱️ 开始30秒倒计时</button>
+                </div>
+                <div class="flex" style="margin-top: 10px;">
+                    <button @click="pauseCountdown" :disabled="countdown === 0" class="warning">⏸️ 暂停倒计时</button>
+                    <button @click="resumeCountdown" :disabled="!isPaused" class="secondary">▶️ 继续倒计时</button>
+                    <button @click="resetCountdown" :disabled="countdown === 0 && !countdownFinished">🔄 重置倒计时</button>
+                </div>
+                <p v-if="countdownFinished" style="color: #4caf50; font-weight: bold; margin-top: 10px;">
+                    🎉 倒计时结束！
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 从全局Vue对象中解构所需的API函数
+        const { 
+            createApp, 
+            ref, 
+            reactive, 
+            computed,
+            onMounted, 
+            onUnmounted, 
+            watch,
+            defineAsyncComponent 
+        } = Vue;
+        
+        // ============================================
+        // 自定义指令定义
+        // ============================================
+        
+        /**
+         * v-focus 自动聚焦指令
+         * 功能：在元素挂载时自动获得焦点
+         * 生命周期：mounted
+         */
+        const focusDirective = {
+            // 元素挂载时调用
+            mounted(el) {
+                el.focus();  // 使元素获得焦点
+                console.log('🔍 v-focus: 元素已自动聚焦');
+            }
+        };
+        
+        /**
+         * v-color 颜色指令
+         * 功能：动态设置元素的文字颜色
+         * 生命周期：mounted, updated
+         */
+        const colorDirective = {
+            // 元素挂载时调用
+            mounted(el, binding) {
+                // binding.value 是指令的值
+                el.style.color = binding.value;
+                console.log('🎨 v-color: 设置颜色', binding.value);
+            },
+            // 元素更新时调用
+            updated(el, binding) {
+                // 只有颜色值发生变化时才更新
+                if (binding.oldValue !== binding.value) {
+                    el.style.color = binding.value;
+                    console.log('🎨 v-color: 更新颜色', binding.value);
+                }
+            }
+        };
+        
+        /**
+         * v-permission 权限指令
+         * 功能：根据用户角色控制元素的显示/隐藏
+         * 生命周期：mounted, updated
+         */
+        const permissionDirective = {
+            // 元素挂载时调用
+            mounted(el, binding) {
+                // binding.instance 指向组件实例
+                const userRole = binding.instance.userRole;
+                const requiredRole = binding.value;  // 指令的值，如 'admin'
+                
+                // 如果用户角色不匹配，隐藏元素
+                if (userRole !== requiredRole) {
+                    el.style.display = 'none';
+                }
+                console.log('🔐 v-permission: 验证权限', { userRole, requiredRole });
+            },
+            // 元素更新时调用
+            updated(el, binding) {
+                const userRole = binding.instance.userRole;
+                const requiredRole = binding.value;
+                
+                // 根据用户角色显示或隐藏元素
+                if (userRole === requiredRole) {
+                    el.style.display = '';
+                } else {
+                    el.style.display = 'none';
+                }
+                console.log('🔐 v-permission: 更新权限验证', { userRole, requiredRole });
+            }
+        };
+        
+        /**
+         * v-click-outside 点击外部指令
+         * 功能：在点击元素外部时触发回调函数
+         * 生命周期：mounted, unmounted
+         */
+        const clickOutsideDirective = {
+            // 元素挂载时调用
+            mounted(el, binding) {
+                // 创建事件处理函数
+                el.clickOutsideEvent = (event) => {
+                    // 检查点击是否在元素外部
+                    if (!(el === event.target || el.contains(event.target))) {
+                        // 调用指令绑定的回调函数
+                        binding.value(event);
+                    }
+                };
+                // 添加全局点击事件监听
+                document.addEventListener('click', el.clickOutsideEvent);
+                console.log('🖱️ v-click-outside: 监听已添加');
+            },
+            // 元素卸载时调用
+            unmounted(el) {
+                // 清理事件监听
+                if (el.clickOutsideEvent) {
+                    document.removeEventListener('click', el.clickOutsideEvent);
+                    console.log('🖱️ v-click-outside: 监听已移除');
+                }
+            }
+        };
+        
+        /**
+         * v-longpress 长按指令
+         * 功能：在长按元素2秒后触发回调函数
+         * 生命周期：mounted, unmounted
+         */
+        const longpressDirective = {
+            // 元素挂载时调用
+            mounted(el, binding) {
+                let pressTimer = null;  // 定时器引用
+                
+                // 开始长按
+                const start = (e) => {
+                    // 只处理鼠标左键点击
+                    if (e.button !== 0 && e.type === 'mousedown') return;
+                    
+                    if (pressTimer === null) {
+                        // 2秒后触发回调
+                        pressTimer = setTimeout(() => {
+                            binding.value();
+                        }, 2000);
+                    }
+                };
+                
+                // 取消长按
+                const cancel = () => {
+                    if (pressTimer !== null) {
+                        clearTimeout(pressTimer);
+                        pressTimer = null;
+                    }
+                };
+                
+                // 添加事件监听
+                el.addEventListener('mousedown', start);
+                el.addEventListener('touchstart', start);  // 移动端支持
+                el.addEventListener('mouseup', cancel);
+                el.addEventListener('mouseleave', cancel);
+                el.addEventListener('touchend', cancel);
+                
+                // 存储事件处理函数引用，用于清理
+                el._longpressHandlers = { start, cancel };
+                console.log('⏱️ v-longpress: 监听已添加');
+            },
+            // 元素卸载时调用
+            unmounted(el) {
+                const handlers = el._longpressHandlers;
+                if (handlers) {
+                    // 移除所有事件监听
+                    el.removeEventListener('mousedown', handlers.start);
+                    el.removeEventListener('touchstart', handlers.start);
+                    el.removeEventListener('mouseup', handlers.cancel);
+                    el.removeEventListener('mouseleave', handlers.cancel);
+                    el.removeEventListener('touchend', handlers.cancel);
+                    console.log('⏱️ v-longpress: 监听已移除');
+                }
+            }
+        };
+        
+        // ============================================
+        // 组合式函数定义
+        // ============================================
+        
+        /**
+         * useMouse 鼠标位置跟踪
+         * 功能：跟踪鼠标位置和点击次数
+         */
+        const useMouse = () => {
+            const mouseX = ref(0);  // 鼠标X坐标
+            const mouseY = ref(0);  // 鼠标Y坐标
+            const clickCount = ref(0);  // 点击次数
+            
+            // 更新鼠标位置
+            const updateMouse = (event) => {
+                mouseX.value = event.clientX;
+                mouseY.value = event.clientY;
+            };
+            
+            // 处理点击事件
+            const handleClick = () => {
+                clickCount.value++;
+            };
+            
+            // 组件挂载时添加事件监听
+            onMounted(() => {
+                window.addEventListener('mousemove', updateMouse);
+                window.addEventListener('click', handleClick);
+            });
+            
+            // 组件卸载时移除事件监听
+            onUnmounted(() => {
+                window.removeEventListener('mousemove', updateMouse);
+                window.removeEventListener('click', handleClick);
+            });
+            
+            return { mouseX, mouseY, clickCount };
+        };
+        
+        /**
+         * useWindowSize 窗口尺寸监控
+         * 功能：监控窗口尺寸变化
+         */
+        const useWindowSize = () => {
+            const windowWidth = ref(window.innerWidth);
+            const windowHeight = ref(window.innerHeight);
+            const isMobile = ref(window.innerWidth < 768);
+            const resizeCount = ref(0);
+            
+            // 处理窗口大小变化
+            const handleResize = () => {
+                windowWidth.value = window.innerWidth;
+                windowHeight.value = window.innerHeight;
+                isMobile.value = window.innerWidth < 768;
+                resizeCount.value++;
+            };
+            
+            // 组件挂载时添加事件监听
+            onMounted(() => {
+                window.addEventListener('resize', handleResize);
+            });
+            
+            // 组件卸载时移除事件监听
+            onUnmounted(() => {
+                window.removeEventListener('resize', handleResize);
+            });
+            
+            // 重置变化次数
+            const resetResizeCount = () => {
+                resizeCount.value = 0;
+            };
+            
+            return { 
+                windowWidth, 
+                windowHeight, 
+                isMobile, 
+                resizeCount,
+                resetResizeCount 
+            };
+        };
+        
+        /**
+         * useCountdown 倒计时
+         * 功能：实现倒计时功能
+         */
+        const useCountdown = () => {
+            const countdown = ref(0);  // 剩余秒数
+            const countdownFinished = ref(false);  // 倒计时是否结束
+            const isPaused = ref(false);  // 是否暂停
+            let timer = null;  // 定时器引用
+            
+            // 开始倒计时
+            const start = (seconds) => {
+                countdown.value = seconds;
+                countdownFinished.value = false;
+                isPaused.value = false;
+                
+                // 清理之前的定时器
+                if (timer) clearInterval(timer);
+                
+                // 创建新的定时器
+                timer = setInterval(() => {
+                    if (!isPaused.value && countdown.value > 0) {
+                        countdown.value--;
+                    } else if (countdown.value === 0) {
+                        clearInterval(timer);
+                        countdownFinished.value = true;
+                    }
+                }, 1000);
+            };
+            
+            // 暂停倒计时
+            const pause = () => {
+                isPaused.value = true;
+            };
+            
+            // 继续倒计时
+            const resume = () => {
+                isPaused.value = false;
+            };
+            
+            // 重置倒计时
+            const reset = () => {
+                if (timer) clearInterval(timer);
+                countdown.value = 0;
+                countdownFinished.value = false;
+                isPaused.value = false;
+            };
+            
+            // 组件卸载时清理定时器
+            onUnmounted(() => {
+                if (timer) clearInterval(timer);
+            });
+            
+            return { 
+                countdown, 
+                countdownFinished, 
+                isPaused,
+                startCountdown: start, 
+                pauseCountdown: pause,
+                resumeCountdown: resume,
+                resetCountdown: reset 
+            };
+        };
+        
+        // ============================================
+        // 异步组件定义
+        // ============================================
+        const AsyncComponent = defineAsyncComponent(() => {
+            return new Promise(resolve => {
+                // 模拟2秒网络延迟
+                setTimeout(() => {
+                    resolve({
+                        setup() {
+                            const asyncData = ref('异步加载的用户数据');
+                            const loadTime = ref(new Date().toLocaleTimeString());
+                            
+                            return { asyncData, loadTime };
+                        },
+                        template: `
+                            <div class="suspense-container" style="background: #f0f9ff;">
+                                <h3 style="color: #647eff;">🚀 异步组件已加载</h3>
+                                <p class="content">📄 数据: {{ asyncData }}</p>
+                                <p class="content">⏰ 加载时间: {{ loadTime }}</p>
+                                <p>✨ 这个组件是延迟2秒后加载的，模拟网络请求</p>
+                            </div>
+                        `
+                    });
+                }, 2000);
+            });
+        });
+        
+        // ============================================
+        // 主应用
+        // ============================================
+        const app = createApp({
+            components: { AsyncComponent },
+            // 注册自定义指令
+            directives: {
+                focus: focusDirective,
+                color: colorDirective,
+                permission: permissionDirective,
+                clickOutside: clickOutsideDirective,
+                longpress: longpressDirective
+            },
+            setup() {
+                console.log('🚀 Vue3 高级特性示例初始化...');
+                
+                // ============================================
+                // 自定义指令相关数据
+                // ============================================
+                const color1 = ref('#ff6b6b');  // 红色
+                const color2 = ref('#4ecdc4');  // 青色
+                const dynamicColor = ref('#45b7d1');  // 蓝色
+                const userRole = ref('admin');  // 当前用户角色
+                const clickInsideCount = ref(0);  // 点击内部次数
+                const clickOutsideCount = ref(0);  // 点击外部次数
+                const longPressCount = ref(0);  // 长按触发次数
+                
+                // 点击外部回调函数
+                const onClickOutside = () => {
+                    clickOutsideCount.value++;
+                    console.log('🖱️ 点击了元素外部');
+                };
+                
+                // 长按回调函数
+                const onLongPress = () => {
+                    longPressCount.value++;
+                    alert(`⏱️ 长按触发！已触发 ${longPressCount.value} 次`);
+                };
+                
+                // ============================================
+                // Teleport 相关数据
+                // ============================================
+                const showModal = ref(false);  // 模态框显示状态
+                const showTooltip = ref(false);  // 工具提示显示状态
+                
+                // ============================================
+                // Suspense 相关数据
+                // ============================================
+                const showAsyncComponent = ref(false);  // 异步组件显示状态
+                const isLoading = ref(false);  // 加载状态
+                const loadingProgress = ref(0);  // 加载进度
+                
+                // 加载异步组件
+                const loadAsyncComponent = () => {
+                    showAsyncComponent.value = true;
+                    isLoading.value = true;
+                    loadingProgress.value = 0;
+                    
+                    // 模拟加载进度
+                    const progressInterval = setInterval(() => {
+                        if (loadingProgress.value < 100) {
+                            loadingProgress.value += 10;
+                        } else {
+                            clearInterval(progressInterval);
+                        }
+                    }, 200);
+                    
+                    // 2秒后加载完成
+                    setTimeout(() => {
+                        isLoading.value = false;
+                        loadingProgress.value = 100;
+                        clearInterval(progressInterval);
+                    }, 2000);
+                };
+                
+                // 重新加载异步组件
+                const reloadAsyncComponent = () => {
+                    showAsyncComponent.value = false;
+                    setTimeout(() => {
+                        showAsyncComponent.value = true;
+                        loadAsyncComponent();
+                    }, 100);
+                };
+                
+                // ============================================
+                // 组合式函数
+                // ============================================
+                const { mouseX, mouseY, clickCount } = useMouse();
+                const { 
+                    windowWidth, 
+                    windowHeight, 
+                    isMobile, 
+                    resizeCount,
+                    resetResizeCount 
+                } = useWindowSize();
+                const { 
+                    countdown, 
+                    countdownFinished, 
+                    isPaused,
+                    startCountdown, 
+                    pauseCountdown,
+                    resumeCountdown,
+                    resetCountdown 
+                } = useCountdown();
+                
+                // 触发resize事件
+                const triggerResize = () => {
+                    const event = new Event('resize');
+                    window.dispatchEvent(event);
+                };
+                
+                // 父组件生命周期钩子
+                onMounted(() => {
+                    console.log('✅ 父组件已挂载');
+                });
+                
+                onUnmounted(() => {
+                    console.log('🗑️ 父组件已卸载');
+                });
+                
+                return {
+                    // 自定义指令
+                    color1,
+                    color2,
+                    dynamicColor,
+                    userRole,
+                    clickInsideCount,
+                    clickOutsideCount,
+                    longPressCount,
+                    onClickOutside,
+                    onLongPress,
+                    
+                    // Teleport
+                    showModal,
+                    showTooltip,
+                    
+                    // Suspense
+                    showAsyncComponent,
+                    isLoading,
+                    loadingProgress,
+                    loadAsyncComponent,
+                    reloadAsyncComponent,
+                    
+                    // 组合式函数
+                    mouseX,
+                    mouseY,
+                    clickCount,
+                    windowWidth,
+                    windowHeight,
+                    isMobile,
+                    resizeCount,
+                    countdown,
+                    countdownFinished,
+                    isPaused,
+                    startCountdown,
+                    pauseCountdown,
+                    resumeCountdown,
+                    resetCountdown,
+                    triggerResize,
+                    resetResizeCount
+                };
+            }
+        });
+
+        // 将Vue应用挂载到id为"app"的DOM元素上
+        app.mount('#app');
+    </script>
+</body>
+</html>

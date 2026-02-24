@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简易任务管理器 - JavaScript综合案例</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; padding: 1rem; background: #f7f9fc; }
+        .container { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; margin-bottom: 1.5rem; }
+        .input-area { display: flex; gap: 10px; margin-bottom: 2rem; }
+        #taskInput { flex: 1; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 16px; }
+        #addBtn, .delete-btn, .toggle-btn { padding: 12px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s; }
+        #addBtn { background-color: #4CAF50; color: white; }
+        #addBtn:hover { background-color: #45a049; }
+        .stats { background-color: #e8f4fd; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem; font-size: 0.9em; color: #555; }
+        .task-list { list-style: none; padding: 0; }
+        .task-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem; margin-bottom: 0.75rem; background: #f9f9f9; border-left: 5px solid #4CAF50; border-radius: 6px; }
+        .task-item.completed { border-left-color: #ccc; opacity: 0.7; }
+        .task-content { flex: 1; margin: 0 1rem; }
+        .task-item.completed .task-content { text-decoration: line-through; color: #888; }
+        .delete-btn { background-color: #f44336; color: white; }
+        .delete-btn:hover { background-color: #d32f2f; }
+        .toggle-btn { background-color: #2196F3; color: white; }
+        .toggle-btn:hover { background-color: #0b7dda; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>简易任务管理器</h1>
+
+        <!-- 输入区域 (应用：DOM 获取元素) -->
+        <div class="input-area">
+            <input type="text" id="taskInput" placeholder="请输入新的任务...">
+            <button id="addBtn">添加任务</button>
+        </div>
+
+        <!-- 统计区域 (应用：变量、计算) -->
+        <div class="stats">
+            <p>任务统计：
+                <span id="totalCount">0</span> 个任务（
+                <span id="completedCount">0</span> 个已完成，
+                <span id="pendingCount">0</span> 个进行中）
+            </p>
+        </div>
+
+        <!-- 任务列表容器 (应用：DOM 操作) -->
+        <ul class="task-list" id="taskList">
+            <!-- 任务项将通过 JavaScript 动态生成 -->
+        </ul>
+    </div>
+
+    <script>
+        // ====================== 第一部分：变量、常量与数据初始化 ======================
+        // 应用知识点：变量、常量、数组、对象、数据类型
+        let taskList = []; // 主数组，存储所有任务对象
+        const MAX_TITLE_LENGTH = 50; // 常量，任务内容最大长度
+        let nextId = 1; // 用于生成唯一ID的计数器
+
+        // 获取DOM元素 (应用：DOM API)
+        const taskInput = document.getElementById('taskInput');
+        const addBtn = document.getElementById('addBtn');
+        const taskListElement = document.getElementById('taskList');
+        const totalCountSpan = document.getElementById('totalCount');
+        const completedCountSpan = document.getElementById('completedCount');
+        const pendingCountSpan = document.getElementById('pendingCount');
+
+        // ====================== 第二部分：核心功能函数 ======================
+        // 应用知识点：函数声明、参数、返回值、作用域
+
+        /**
+         * 1. 添加新任务
+         * 应用知识点：条件判断、字符串方法、数组push、对象创建
+         */
+        function addTask() {
+            // 获取输入框的值并去除首尾空格
+            const taskContent = taskInput.value.trim();
+
+            // 输入验证 (应用：条件分支if、逻辑运算符||、比较运算符===)
+            if (taskContent === '') {
+                alert('任务内容不能为空！');
+                return; // 提前结束函数
+            }
+            if (taskContent.length > MAX_TITLE_LENGTH) {
+                alert(`任务内容不能超过${MAX_TITLE_LENGTH}个字符！`);
+                return;
+            }
+
+            // 创建一个新的任务对象 (应用：对象、属性)
+            const newTask = {
+                id: nextId++, // 使用后置自增运算符，赋予ID后自增
+                content: taskContent,
+                isCompleted: false, // 默认未完成
+                createdAt: new Date().toLocaleString(), // 记录创建时间
+                // 对象的方法 (应用：对象的方法)
+                toggleStatus: function() {
+                    this.isCompleted = !this.isCompleted; // 切换布尔值
+                }
+            };
+
+            // 将新任务对象添加到数组 (应用：数组方法 push)
+            taskList.push(newTask);
+
+            // 清空输入框
+            taskInput.value = '';
+
+            // 重新渲染列表和统计数据
+            renderTaskList();
+            updateStats();
+
+            // 在控制台输出添加的任务 (应用：控制台输出)
+            console.log(`任务已添加: ${newTask.content} (ID: ${newTask.id})`);
+        }
+
+        /**
+         * 2. 删除任务
+         * 应用知识点：数组方法 splice、比较运算符 ===
+         * @param {number} taskId - 要删除的任务ID
+         */
+        function deleteTask(taskId) {
+            // 找到任务在数组中的索引 (应用：数组遍历 for、if)
+            let taskIndex = -1;
+            for (let i = 0; i < taskList.length; i++) {
+                if (taskList[i].id === taskId) { // 使用全等比较
+                    taskIndex = i;
+                    break; // 找到后立即跳出循环
+                }
+            }
+
+            // 如果找到，则删除 (应用：数组方法 splice、条件判断)
+            if (taskIndex !== -1) {
+                const deletedTask = taskList.splice(taskIndex, 1)[0]; // splice 返回被删除元素的数组
+                console.log(`任务已删除: ${deletedTask.content}`);
+                renderTaskList();
+                updateStats();
+            }
+        }
+
+        /**
+         * 3. 切换任务完成状态
+         * 应用知识点：对象方法调用、数组遍历
+         * @param {number} taskId - 要切换状态的任务ID
+         */
+        function toggleTaskStatus(taskId) {
+            for (let i = 0; i < taskList.length; i++) {
+                if (taskList[i].id === taskId) {
+                    taskList[i].toggleStatus(); // 调用对象自身的方法
+                    console.log(`任务状态已切换 (ID: ${taskId}) -> 已完成: ${taskList[i].isCompleted}`);
+                    renderTaskList();
+                    updateStats();
+                    break;
+                }
+            }
+        }
+
+        /**
+         * 4. 渲染任务列表到页面
+         * 应用知识点：循环 for、模板字符串、DOM操作 innerHTML、三元运算符
+         */
+        function renderTaskList() {
+            // 先清空列表容器
+            taskListElement.innerHTML = '';
+
+            // 遍历任务数组，为每个任务生成HTML (应用：for循环)
+            for (let i = 0; i < taskList.length; i++) {
+                const task = taskList[i];
+
+                // 使用模板字符串动态创建HTML (应用：模板字符串、三元运算符)
+                const taskItemHTML = `
+                    <li class="task-item ${task.isCompleted ? 'completed' : ''}" data-id="${task.id}">
+                        <button class="toggle-btn" onclick="toggleTaskStatus(${task.id})">
+                            ${task.isCompleted ? '✅' : '⭕'}
+                        </button>
+                        <div class="task-content">${task.content} <small>(创建于: ${task.createdAt})</small></div>
+                        <button class="delete-btn" onclick="deleteTask(${task.id})">删除</button>
+                    </li>
+                `;
+                // 将生成的HTML插入到列表容器中
+                taskListElement.innerHTML += taskItemHTML; // 字符串拼接
+            }
+        }
+
+        /**
+         * 5. 更新统计信息
+         * 应用知识点：数组属性 length、循环 for、条件判断 if
+         */
+        function updateStats() {
+            const total = taskList.length; // 应用：数组长度属性
+            let completed = 0;
+            let pending = 0;
+
+            // 遍历数组，统计完成和未完成的数量
+            for (let i = 0; i < total; i++) {
+                if (taskList[i].isCompleted) { // 条件判断
+                    completed++; // 自增运算符
+                } else {
+                    pending++;
+                }
+            }
+
+            // 更新DOM元素的内容 (应用：DOM操作)
+            totalCountSpan.textContent = total;
+            completedCountSpan.textContent = completed;
+            pendingCountSpan.textContent = pending;
+        }
+
+        // ====================== 第三部分：初始化与事件绑定 ======================
+        // 应用知识点：事件监听、函数调用
+
+        // 初始化：渲染列表和统计 (此时列表为空)
+        renderTaskList();
+        updateStats();
+
+        // 1. 为“添加任务”按钮绑定点击事件
+        addBtn.addEventListener('click', addTask);
+
+        // 2. 为输入框绑定键盘事件，按“回车键”添加任务
+        taskInput.addEventListener('keypress', function(event) {
+            // 应用：比较运算符 ===
+            if (event.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // 3. 初始化一些示例任务 (应用：数组、对象、函数调用)
+        function initializeSampleTasks() {
+            const samples = [
+                { content: '学习JavaScript数组方法', isCompleted: true },
+                { content: '完成这个综合案例项目', isCompleted: false },
+                { content: '预习DOM事件处理', isCompleted: false }
+            ];
+            samples.forEach(task => {
+                const newTask = {
+                    id: nextId++,
+                    content: task.content,
+                    isCompleted: task.isCompleted,
+                    createdAt: new Date().toLocaleString(),
+                    toggleStatus: function() { this.isCompleted = !this.isCompleted; }
+                };
+                taskList.push(newTask);
+            });
+            renderTaskList();
+            updateStats();
+        }
+        // 页面加载后初始化示例任务
+        window.onload = initializeSampleTasks;
+
+        // ====================== 第四部分：附加小功能（演示其他知识点） ======================
+        // 演示：立即执行函数、匿名函数
+        (function() {
+            console.log('页面已加载，任务管理器初始化完成！');
+        })();
+
+        // 演示：内置Math对象
+        function generateRandomTask() {
+            const randomTasks = ['喝一杯水', '站起来活动5分钟', '回顾一个知识点'];
+            const randomIndex = Math.floor(Math.random() * randomTasks.length); // Math.random, Math.floor
+            taskInput.value = randomTasks[randomIndex];
+        }
+        // 可以创建一个按钮来调用此函数，这里仅作演示
+
+    </script>
+</body>
+</html>

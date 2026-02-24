@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<!-- HTML5文档声明 -->
+<html lang="zh-CN">
+<!-- 根元素，设置语言为简体中文 -->
+<head>
+    <meta charset="UTF-8">
+    <!-- 字符编码设置为UTF-8，支持中文字符 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 响应式视口设置，确保在移动设备上正常显示 -->
+    <title>Vue3 组件通信完整示例</title>
+    <!-- 页面标题 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- 引入Vue3 CDN版本 -->
+    
+    <style>
+        /* 全局样式重置 */
+        * { 
+            box-sizing: border-box;  /* 使用border-box盒模型，元素宽高包含内边距和边框 */
+            margin: 0;  /* 清除默认外边距 */
+            padding: 0; /* 清除默认内边距 */
+        }
+        
+        /* 页面主体样式 */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', Arial, sans-serif; 
+            /* 字体栈，优先使用系统字体，中文字体回退到Noto Sans SC */
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            /* 渐变背景，从蓝色到紫色 */
+            min-height: 100vh; /* 最小高度为视口高度 */
+        }
+        
+        /* 主容器样式 */
+        .container { 
+            max-width: 1200px;  /* 最大宽度限制 */
+            margin: 0 auto;     /* 水平居中 */
+        }
+        
+        /* 主标题样式 */
+        h1 { 
+            text-align: center; 
+            color: white; 
+            margin-bottom: 30px; 
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);  /* 文字阴影增强立体感 */
+            font-size: 2.5rem;
+        }
+        
+        /* 子标题样式 */
+        h2, h3 { 
+            color: #333; 
+            margin-bottom: 20px; 
+            padding-bottom: 10px; 
+            border-bottom: 2px solid #eee;  /* 底部边框分隔 */
+        }
+        
+        /* 示例区块样式 */
+        .section { 
+            background: white; 
+            border-radius: 12px; 
+            padding: 25px; 
+            margin: 20px 0; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);  /* 阴影效果 */
+            transition: transform 0.3s ease;  /* 悬停动画 */
+        }
+        
+        .section:hover {
+            transform: translateY(-2px);  /* 悬停时轻微上移 */
+        }
+        
+        /* 组件容器样式 - 用于区分不同层级的组件 */
+        .component { 
+            border: 2px solid; 
+            border-radius: 8px; 
+            padding: 20px; 
+            margin: 15px 0; 
+        }
+        
+        /* 父组件样式 */
+        .parent { 
+            border-color: #42b883;  /* Vue主题绿色 */
+            background: #f0f9f4;    /* 浅绿色背景 */
+        }
+        
+        /* 子组件样式 */
+        .child { 
+            border-color: #647eff;  /* 蓝色 */
+            background: #f0f5ff;    /* 浅蓝色背景 */
+            margin-left: 30px;      /* 缩进表示层级关系 */
+        }
+        
+        /* 孙组件样式 */
+        .grandchild { 
+            border-color: #ff7e5f;  /* 橙色 */
+            background: #fff5f0;    /* 浅橙色背景 */
+            margin-left: 60px;      /* 更多缩进表示更深层级 */
+        }
+        
+        /* 按钮基础样式 */
+        button { 
+            background: #42b883;    /* Vue主题绿色 */
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            margin: 8px 5px; 
+            font-size: 14px; 
+            font-weight: 500;
+            transition: all 0.3s;  /* 所有属性的过渡动画 */
+        }
+        
+        /* 按钮悬停效果 */
+        button:hover { 
+            transform: translateY(-2px);  /* 轻微上浮 */
+            box-shadow: 0 4px 12px rgba(66, 184, 131, 0.4);  /* 阴影效果 */
+        }
+        
+        /* 次要按钮样式 */
+        button.secondary { 
+            background: #647eff;  /* 蓝色 */
+        }
+        
+        button.secondary:hover { 
+            box-shadow: 0 4px 12px rgba(100, 126, 255, 0.4);  /* 蓝色阴影 */
+        }
+        
+        /* 危险按钮样式 */
+        button.danger { 
+            background: #ff7e5f;  /* 橙色 */
+        }
+        
+        button.danger:hover { 
+            box-shadow: 0 4px 12px rgba(255, 126, 95, 0.4);  /* 橙色阴影 */
+        }
+        
+        /* 输入框样式 */
+        input, select { 
+            padding: 10px; 
+            border: 2px solid #ddd; 
+            border-radius: 6px; 
+            margin: 8px 5px; 
+            width: 200px; 
+            transition: border 0.3s;  /* 边框过渡动画 */
+        }
+        
+        /* 输入框聚焦状态 */
+        input:focus, select:focus { 
+            border-color: #42b883;  /* 聚焦时边框变为Vue绿 */
+            outline: none;          /* 移除默认轮廓线 */
+        }
+        
+        /* 数据展示框样式 */
+        .data-box { 
+            background: white; 
+            border: 1px solid #e0e0e0; 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin: 10px 0; 
+        }
+        
+        /* 事件日志样式（模拟控制台） */
+        .event-log { 
+            background: #2d3748;    /* 深色背景 */
+            color: #81e6d9;         /* 青色文字 */
+            padding: 15px; 
+            border-radius: 8px; 
+            font-family: 'Consolas', 'Courier New', monospace;  /* 等宽字体 */
+            font-size: 13px; 
+            margin-top: 15px; 
+            max-height: 150px;      /* 最大高度限制 */
+            overflow-y: auto;       /* 内容超出时垂直滚动 */
+        }
+        
+        /* 事件日志项样式 */
+        .event-item { 
+            margin: 5px 0; 
+            padding: 5px; 
+            border-left: 3px solid #81e6d9;  /* 左侧边框标识 */
+        }
+        
+        /* 弹性布局容器 */
+        .flex { 
+            display: flex; 
+            align-items: center;    /* 垂直居中 */
+            flex-wrap: wrap;        /* 允许换行 */
+            gap: 10px;              /* 元素间距 */
+            margin: 15px 0; 
+        }
+        
+        /* 信息提示框样式 */
+        .info { 
+            background: #e3f2fd;    /* 浅蓝色背景 */
+            color: #1976d2;         /* 深蓝色文字 */
+            padding: 12px; 
+            border-radius: 6px; 
+            margin: 10px 0; 
+            border-left: 4px solid #1976d2;  /* 左侧粗边框 */
+        }
+        
+        /* 徽章样式（用于标注组件状态） */
+        .badge { 
+            display: inline-block; 
+            background: #42b883;    /* Vue主题绿色 */
+            color: white; 
+            padding: 4px 8px; 
+            border-radius: 4px; 
+            font-size: 12px; 
+            margin-right: 8px; 
+        }
+        
+        /* 状态指示器样式 */
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-active {
+            background: #4CAF50;  /* 绿色表示激活 */
+        }
+        
+        .status-inactive {
+            background: #f44336;  /* 红色表示非激活 */
+        }
+        
+        /* 代码提示文本 */
+        .code-hint {
+            font-size: 12px;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Vue应用挂载点 -->
+    <div id="app" class="container">
+        <h1>🎯 Vue3 组件通信完整示例</h1>
+
+        <!-- 1. Props & Emit 通信方式 -->
+        <div class="section">
+            <h2>1️⃣ Props 父传子 & Emit 子传父</h2>
+            
+            <!-- 父组件 -->
+            <div class="component parent">
+                <h3>父组件 (Parent)</h3>
+                <div class="info">
+                    <span class="badge">父组件数据</span>
+                    title: "{{ parentTitle }}" | count: {{ parentCount }} | 收到子组件消息: "{{ messageFromChild }}"
+                </div>
+                <div class="flex">
+                    <!-- 修改父组件数据 -->
+                    <button @click="parentCount++">父组件 count++</button>
+                    <button @click="changeUser" class="secondary">修改用户信息</button>
+                    <!-- v-model双向绑定父组件title -->
+                    <input v-model="parentTitle" placeholder="修改title">
+                </div>
+                
+                <!-- 子组件 (ChildComponent) -->
+                <!-- 通过Props向下传递数据，通过Emit向上传递事件 -->
+                <child-component
+                    :title="parentTitle"
+                    :count="parentCount"
+                    :user="user"
+                    @child-event="handleChildEvent"
+                    @update-count="handleUpdateCount"
+                    @user-data="handleUserData"
+                />
+            </div>
+        </div>
+
+        <!-- 2. Provide/Inject 通信方式 -->
+        <div class="section">
+            <h2>2️⃣ Provide/Inject 跨层级通信</h2>
+            
+            <!-- 祖先组件 -->
+            <div class="component parent" style="border-color: #9c27b0;">
+                <h3>祖先组件 (Ancestor)</h3>
+                <div class="info">
+                    <span class="badge">提供的数据</span>
+                    全局数据: "{{ globalData }}" | 主题: {{ globalTheme }}
+                </div>
+                <div class="flex">
+                    <button @click="changeGlobalData">修改全局数据</button>
+                    <button @click="toggleTheme" class="secondary">切换主题</button>
+                </div>
+                
+                <!-- 父组件（中间层，不注入数据但包含子组件） -->
+                <div class="component child" style="border-color: #9c27b0;">
+                    <h3>父组件 (Parent)</h3>
+                    <div class="info">
+                        <span class="badge">说明</span>
+                        这个组件没有注入数据，但它的子组件可以获取祖先的数据
+                    </div>
+                    
+                    <!-- 深层子组件（通过inject获取祖先数据） -->
+                    <deep-child />
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 模板引用 ref 通信方式 -->
+        <div class="section">
+            <h2>3️⃣ 模板引用 ref</h2>
+            <div class="component parent">
+                <h3>DOM元素和组件引用</h3>
+                <div class="flex">
+                    <!-- 模板引用DOM元素 -->
+                    <input ref="inputRef" placeholder="我会被聚焦" style="flex: 1;">
+                    <button @click="focusInput">聚焦输入框</button>
+                    <button @click="getInputValue" class="secondary">获取输入值</button>
+                </div>
+                
+                <!-- 可调用的子组件（通过ref引用组件实例） -->
+                <callable-child ref="childRef" />
+                
+                <div class="flex" style="margin-top: 20px;">
+                    <!-- 通过ref调用子组件方法 -->
+                    <button @click="callChildMethod">调用子组件方法</button>
+                    <button @click="resetChild" class="secondary">重置子组件</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Event Bus 通信方式（优化新增） -->
+        <div class="section">
+            <h2>4️⃣ Event Bus 事件总线（独立组件通信）</h2>
+            <div class="flex">
+                <div class="component child" style="flex: 1;">
+                    <h3>组件A</h3>
+                    <div class="info">
+                        已接收消息: "{{ eventBusMessageA }}"
+                    </div>
+                    <button @click="sendMessageToB">发送消息到组件B</button>
+                </div>
+                <div class="component child" style="flex: 1;">
+                    <h3>组件B</h3>
+                    <div class="info">
+                        已接收消息: "{{ eventBusMessageB }}"
+                    </div>
+                    <button @click="sendMessageToA" class="secondary">发送消息到组件A</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. 事件日志 -->
+        <div class="section">
+            <h2>📋 事件日志</h2>
+            <div class="event-log">
+                <!-- 循环显示事件日志 -->
+                <div v-for="(event, index) in eventLog" :key="index" class="event-item">
+                    [{{ event.time }}] {{ event.message }}
+                </div>
+            </div>
+            <button @click="clearLog" class="danger">清空日志</button>
+        </div>
+    </div>
+
+    <script>
+        // 从全局Vue对象中解构所需的API函数
+        const { 
+            createApp, 
+            ref, 
+            reactive, 
+            provide, 
+            inject, 
+            onMounted, 
+            onUnmounted,
+            defineComponent,
+            defineProps,
+            defineEmits,
+            defineExpose
+        } = Vue;
+        
+        // ============================================
+        // 1. Props & Emit 子组件
+        // ============================================
+        const ChildComponent = defineComponent({
+            // 组件模板
+            template: `
+                <div class="component child">
+                    <h3>子组件 (Child)</h3>
+                    <div class="info">
+                        <span class="badge">接收到的Props</span>
+                        title: "{{ props.title }}" | count: {{ props.count }}<br>
+                        <span class="badge">用户</span> {{ props.user.name }} - {{ props.user.age }}岁
+                    </div>
+                    <div class="flex">
+                        <!-- 向父组件发送事件 -->
+                        <button @click="sendMessageToParent">发送消息给父组件</button>
+                        <button @click="updateParentCount" class="secondary">修改父组件count</button>
+                        <button @click="sendUserData" class="danger">发送用户数据</button>
+                    </div>
+                </div>
+            `,
+            // 组件props定义
+            props: {
+                title: {
+                    type: String,
+                    default: '默认标题'
+                },
+                count: {
+                    type: Number,
+                    default: 0
+                },
+                user: {
+                    type: Object,
+                    default: () => ({ name: '默认用户', age: 0 })
+                }
+            },
+            // 组件emit事件定义
+            emits: ['child-event', 'update-count', 'user-data'],
+            setup(props, { emit }) {
+                // 发送消息到父组件
+                const sendMessageToParent = () => {
+                    const message = '来自子组件的消息 ' + new Date().toLocaleTimeString();
+                    emit('child-event', message);  // 触发child-event事件
+                };
+                
+                // 更新父组件count
+                const updateParentCount = () => {
+                    const newCount = props.count + 1;
+                    emit('update-count', newCount);  // 触发update-count事件
+                };
+                
+                // 发送用户数据到父组件
+                const sendUserData = () => {
+                    const userData = {
+                        ...props.user,  // 扩展运算符复制user对象
+                        updatedAt: new Date().toLocaleTimeString()  // 添加时间戳
+                    };
+                    emit('user-data', userData);  // 触发user-data事件
+                };
+                
+                return {
+                    props,
+                    sendMessageToParent,
+                    updateParentCount,
+                    sendUserData
+                };
+            }
+        });
+
+        // ============================================
+        // 2. Provide/Inject 深层子组件
+        // ============================================
+        const DeepChild = defineComponent({
+            template: `
+                <div class="component grandchild">
+                    <h3>深层子组件 (DeepChild)</h3>
+                    <div class="info">
+                        <span class="badge">注入的数据</span>
+                        祖先数据: "{{ injectedData.data }}"<br>
+                        <span class="badge">主题配置</span>
+                        颜色: {{ injectedTheme.primaryColor }} | 字体: {{ injectedTheme.fontSize }}
+                    </div>
+                    <div class="flex">
+                        <button @click="updateAncestorData">修改祖先数据</button>
+                        <button @click="updateTheme" class="secondary">修改主题色</button>
+                    </div>
+                </div>
+            `,
+            setup() {
+                // 注入祖先组件提供的数据
+                // inject第一个参数是key，第二个参数是默认值
+                const injectedData = inject('globalData', {
+                    data: '默认数据',
+                    update: () => {}
+                });
+                
+                const injectedTheme = inject('theme', {
+                    primaryColor: '#000000',
+                    fontSize: '16px'
+                });
+                
+                // 更新祖先数据
+                const updateAncestorData = () => {
+                    injectedData.update('来自深层子组件的修改 ' + new Date().toLocaleTimeString());
+                };
+                
+                // 更新主题颜色
+                const updateTheme = () => {
+                    const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57'];
+                    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                    injectedTheme.primaryColor = randomColor;
+                };
+                
+                return {
+                    injectedData,
+                    injectedTheme,
+                    updateAncestorData,
+                    updateTheme
+                };
+            }
+        });
+
+        // ============================================
+        // 3. 可调用的子组件 (ref)
+        // ============================================
+        const CallableChild = defineComponent({
+            template: `
+                <div class="component child" style="margin-top: 20px;">
+                    <h4>可调用的子组件</h4>
+                    <div class="info">
+                        子组件内部计数: {{ childCount }}
+                    </div>
+                    <button @click="childCount++">子组件内部+1</button>
+                </div>
+            `,
+            setup(props, { expose }) {
+                const childCount = ref(0);
+                
+                // 子组件方法，可以被父组件调用
+                const childMethod = () => {
+                    alert(`子组件方法被调用！当前计数: ${childCount.value}`);
+                };
+                
+                // 重置计数
+                const reset = () => {
+                    childCount.value = 0;
+                };
+                
+                // 获取计数
+                const getCount = () => {
+                    return childCount.value;
+                };
+                
+                // 暴露方法给父组件
+                // 通过defineExpose或expose暴露的方法可以在父组件中通过ref调用
+                expose({
+                    childMethod,
+                    reset,
+                    getCount
+                });
+                
+                return { 
+                    childCount 
+                };
+            }
+        });
+
+        // ============================================
+        // 4. Event Bus 组件（优化新增）
+        // ============================================
+        const EventBusComponentA = defineComponent({
+            template: `
+                <div>
+                    <h4>组件A</h4>
+                    <div class="info">
+                        已接收消息: "{{ message }}"
+                    </div>
+                </div>
+            `,
+            setup() {
+                const message = ref('');
+                
+                // 接收消息的函数
+                const receiveMessage = (msg) => {
+                    message.value = msg;
+                };
+                
+                return { message, receiveMessage };
+            }
+        });
+
+        const EventBusComponentB = defineComponent({
+            template: `
+                <div>
+                    <h4>组件B</h4>
+                    <div class="info">
+                        已接收消息: "{{ message }}"
+                    </div>
+                </div>
+            `,
+            setup() {
+                const message = ref('');
+                
+                // 接收消息的函数
+                const receiveMessage = (msg) => {
+                    message.value = msg;
+                };
+                
+                return { message, receiveMessage };
+            }
+        });
+
+        // ============================================
+        // 主应用
+        // ============================================
+        const app = createApp({
+            components: { 
+                ChildComponent, 
+                DeepChild, 
+                CallableChild,
+                EventBusComponentA,
+                EventBusComponentB
+            },
+            setup() {
+                console.log('Vue3 组件通信示例初始化...');
+                
+                // ============================================
+                // Props & Emit 相关
+                // ============================================
+                const parentTitle = ref('来自父组件的标题');
+                const parentCount = ref(0);
+                const messageFromChild = ref('');
+                const user = reactive({ 
+                    name: '张三', 
+                    age: 25 
+                });
+                
+                // 修改用户信息
+                const changeUser = () => {
+                    user.name = '李四';
+                    user.age = 30;
+                };
+                
+                // 处理子组件事件
+                const handleChildEvent = (message) => {
+                    addLog(`收到子组件消息: ${message}`);
+                    messageFromChild.value = message;
+                };
+                
+                // 处理子组件更新count
+                const handleUpdateCount = (newCount) => {
+                    addLog(`子组件修改count: ${newCount}`);
+                    parentCount.value = newCount;
+                };
+                
+                // 处理子组件用户数据
+                const handleUserData = (data) => {
+                    addLog(`收到用户数据: ${JSON.stringify(data)}`);
+                };
+
+                // ============================================
+                // Provide/Inject 相关
+                // ============================================
+                const globalData = ref('初始全局数据');
+                const globalTheme = ref('light');
+                const themeConfig = reactive({
+                    primaryColor: '#42b883',
+                    fontSize: '16px'
+                });
+                
+                // 更新全局数据
+                const updateGlobalData = (newData) => {
+                    globalData.value = newData;
+                    addLog(`祖先数据修改为: ${newData}`);
+                };
+                
+                // 提供数据给后代组件
+                // provide第一个参数是key，第二个参数是值
+                provide('globalData', {
+                    data: globalData,
+                    update: updateGlobalData
+                });
+                
+                provide('theme', themeConfig);
+                
+                // 修改全局数据
+                const changeGlobalData = () => {
+                    updateGlobalData(`修改于 ${new Date().toLocaleTimeString()}`);
+                };
+                
+                // 切换主题
+                const toggleTheme = () => {
+                    globalTheme.value = globalTheme.value === 'light' ? 'dark' : 'light';
+                    themeConfig.primaryColor = globalTheme.value === 'light' ? '#42b883' : '#333';
+                };
+
+                // ============================================
+                // 模板引用 ref
+                // ============================================
+                const inputRef = ref(null);
+                const childRef = ref(null);
+                
+                // 聚焦输入框
+                const focusInput = () => {
+                    if (inputRef.value) {
+                        inputRef.value.focus();
+                        addLog('输入框获得焦点');
+                    }
+                };
+                
+                // 获取输入框值
+                const getInputValue = () => {
+                    if (inputRef.value) {
+                        addLog(`输入框值: ${inputRef.value.value}`);
+                    }
+                };
+                
+                // 调用子组件方法
+                const callChildMethod = () => {
+                    if (childRef.value) {
+                        childRef.value.childMethod();
+                        addLog('调用了子组件方法');
+                    }
+                };
+                
+                // 重置子组件
+                const resetChild = () => {
+                    if (childRef.value) {
+                        childRef.value.reset();
+                        addLog('重置了子组件');
+                    }
+                };
+
+                // ============================================
+                // Event Bus 相关（优化新增）
+                // ============================================
+                const eventBusMessageA = ref('');
+                const eventBusMessageB = ref('');
+                
+                // 发送消息到组件B
+                const sendMessageToB = () => {
+                    const message = `A→B: ${new Date().toLocaleTimeString()}`;
+                    eventBusMessageB.value = message;
+                    addLog(`发送消息到组件B: ${message}`);
+                };
+                
+                // 发送消息到组件A
+                const sendMessageToA = () => {
+                    const message = `B→A: ${new Date().toLocaleTimeString()}`;
+                    eventBusMessageA.value = message;
+                    addLog(`发送消息到组件A: ${message}`);
+                };
+
+                // ============================================
+                // 事件日志
+                // ============================================
+                const eventLog = ref([]);
+                
+                // 添加日志
+                const addLog = (message) => {
+                    const time = new Date().toLocaleTimeString();
+                    eventLog.value.unshift({ time, message });  // 添加到数组开头
+                    if (eventLog.value.length > 20) {  // 限制日志数量
+                        eventLog.value.pop();  // 移除最后一条
+                    }
+                };
+                
+                // 清空日志
+                const clearLog = () => {
+                    eventLog.value = [];
+                };
+
+                // 生命周期钩子
+                onMounted(() => {
+                    addLog('父组件已挂载');
+                    // 自动聚焦输入框
+                    if (inputRef.value) {
+                        inputRef.value.focus();
+                    }
+                });
+                
+                onUnmounted(() => {
+                    addLog('父组件已卸载');
+                });
+
+                // setup函数返回所有需要在模板中使用的属性和方法
+                return {
+                    // Props & Emit
+                    parentTitle,
+                    parentCount,
+                    messageFromChild,
+                    user,
+                    changeUser,
+                    handleChildEvent,
+                    handleUpdateCount,
+                    handleUserData,
+                    
+                    // Provide/Inject
+                    globalData,
+                    globalTheme,
+                    changeGlobalData,
+                    toggleTheme,
+                    
+                    // 模板引用
+                    inputRef,
+                    childRef,
+                    focusInput,
+                    getInputValue,
+                    callChildMethod,
+                    resetChild,
+                    
+                    // Event Bus
+                    eventBusMessageA,
+                    eventBusMessageB,
+                    sendMessageToA,
+                    sendMessageToB,
+                    
+                    // 日志
+                    eventLog,
+                    clearLog
+                };
+            }
+        });
+
+        // 将Vue应用挂载到id为"app"的DOM元素上
+        app.mount('#app');
+    </script>
+</body>
+</html>
